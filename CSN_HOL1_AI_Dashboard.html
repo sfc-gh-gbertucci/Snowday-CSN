@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOL 1: Um prompt, um AI Dashboard | Snow Day CSN</title><style>
+:root{--sf:#29B5E8;--mid:#11567F;--dark:#0a3a5c;--grey:#5B5B5B;--bg:#F5F7FA;--w:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Lato,Arial,sans-serif;color:#262626;background:var(--bg);line-height:1.55}
+h1,h2,h3,.nav-title{font-family:Montserrat,Arial,sans-serif}
+header.hero{background:linear-gradient(135deg,#11567F 0%,#0a3a5c 100%);color:#fff;padding:36px 40px}
+header.hero h1{margin:0 0 6px;text-transform:uppercase;letter-spacing:.5px;font-size:1.8rem}
+header.hero p{margin:0 0 14px;opacity:.9}.meta span{display:inline-block;background:rgba(255,255,255,.15);border-radius:20px;padding:3px 12px;margin:0 8px 6px 0;font-size:.85rem}
+.tags span{background:var(--sf);color:#fff}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav{width:290px;flex:none;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;padding:20px 14px;background:#fff;border-right:1px solid #dde3ea}
+nav .nav-title{font-size:.8rem;text-transform:uppercase;color:var(--grey);margin:0 0 10px;letter-spacing:.5px}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;color:#262626;text-decoration:none;font-size:.9rem}
+nav a:hover{background:#eaf6fc}nav a.done{color:#2e7d32}.nav-time{color:var(--grey);font-size:.78rem;white-space:nowrap}
+.prog{height:6px;background:#dde3ea;border-radius:3px;margin:12px 0}.prog div{height:100%;background:var(--sf);border-radius:3px;width:0}
+main{flex:1;min-width:0;padding:24px 32px 60px}
+.warn{border-left:4px solid #FF9F36;background:#fff7ec;padding:12px 16px;border-radius:6px;margin-bottom:22px}
+.step{background:var(--w);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:22px;overflow:hidden}
+.step-header{display:flex;align-items:center;gap:12px;padding:16px 22px;background:#fff;border-bottom:3px solid var(--sf);cursor:pointer}
+.step-num{background:var(--mid);color:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.step-header h2{margin:0;font-size:1.1rem;flex:1}.step-time{color:var(--grey);font-size:.85rem}
+.step-content{padding:18px 26px}.step.collapsed .step-content{display:none}
+.done-box{display:flex;align-items:center;gap:8px;padding:10px 26px;border-top:1px solid #eee;font-size:.9rem;color:var(--grey)}
+h3{color:var(--mid);font-size:1rem;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.3px}
+pre{position:relative;background:#0d2a3d;color:#e8f4fa;padding:14px 16px;border-radius:8px;overflow:auto;font-size:.82rem;line-height:1.45}
+code{font-family:Menlo,Consolas,monospace}p code,li code,td code{background:#eaf2f7;padding:1px 5px;border-radius:4px;font-size:.88em}
+.btn-copy{position:absolute;top:6px;right:6px;background:var(--sf);color:#fff;border:0;border-radius:4px;padding:3px 10px;font-size:.75rem;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9rem}th{background:var(--mid);color:#fff;text-align:left}th,td{border:1px solid #d6dde4;padding:6px 10px}
+.admonition{border-left:4px solid var(--sf);background:#eef8fd;padding:6px 16px;border-radius:6px;margin:14px 0}.admonition-title{font-weight:700;margin:6px 0}
+.admonition.warning{border-color:#FF9F36;background:#fff7ec}.admonition.success{border-color:#2e7d32;background:#eef7ee}.admonition.question{border-color:#7B5EA7;background:#f4f0fa}
+details{border:1px solid #cfd8e0;border-radius:6px;margin:12px 0;background:#fafcfe}details>summary{cursor:pointer;padding:8px 14px;font-weight:700;color:var(--mid)}details>*:not(summary){margin:0 14px 12px}
+footer{text-align:center;color:var(--grey);font-size:.8rem;padding:24px}
+@media(max-width:860px){.layout{display:block}nav{position:static;width:auto;height:auto}}
+@media print{nav,.btn-copy{display:none}.step.collapsed .step-content{display:block}}
+</style></head><body>
+<header class="hero"><h1>HOL 1: Um prompt, um AI Dashboard</h1><p>OEE centralizado e um dashboard no Snowsight com IA, usando o Cortex Code (CoCo)</p>
+<div class="meta"><span>⏱ 75 min de conteúdo</span><span>4 passos</span><span>Nível: intermediário</span></div><div class="meta tags"><span>Cortex Code</span><span>Catálogo</span><span>OEE</span><span>Dashboards Snowsight</span><span>AI_AGG</span></div></header>
+<div class="layout"><nav><div class="nav-title">Passos</div><a href="#step-1" data-step="1"><span>1. Conhecendo a plataforma</span><span class="nav-time">15 min</span></a><a href="#step-2" data-step="2"><span>2. CoCo e pipeline com Tasks</span><span class="nav-time">25 min</span></a><a href="#step-3" data-step="3"><span>3. OEE centralizado</span><span class="nav-time">15 min</span></a><a href="#step-4" data-step="4"><span>4. AI Dashboard</span><span class="nav-time">20 min</span></a><div class="prog"><div></div></div></nav><main>
+<div class="warn"><strong>Dados de teste.</strong> Este laboratório usa dados sintéticos de uma usina siderúrgica fictícia (UPV). Nomes, métricas e textos são inventados e não representam informações reais da CSN.</div>
+<section class="step" id="step-1"><div class="step-header" onclick="toggleStep(1)"><div class="step-num">1</div><h2>Conhecendo a plataforma</h2><span class="step-time">15 min</span></div><div class="step-content"><h3>O que você vai ver</h3>
+<ul>
+<li>Onde ficam os dados (<strong>Catalog</strong>) e como eles estão documentados</li>
+<li>Como <strong>consultar</strong> os dados com SQL e <strong>criar uma tabela</strong> simples</li>
+<li>Como encontrar qualquer objeto com a <strong>busca universal</strong></li>
+<li>O que é um <strong>warehouse</strong> (o "motor" que executa as consultas)</li>
+</ul>
+<hr />
+<h3>1. Navegue pelo catálogo</h3>
+<ol>
+<li>No menu à esquerda, abra <strong>Catalog » Database Explorer</strong>.</li>
+<li>Expanda <strong>CSN_HOL</strong>. Você vai ver os schemas: <code>RAW_MES</code>, <code>RAW_SAP</code>, <code>ARQUIVOS</code>, <code>PRATA</code> e <code>OURO</code>.</li>
+<li>Entre em <strong>RAW_MES » Tables » APONTAMENTOS_PRODUCAO</strong>.</li>
+<li>Veja a aba <strong>Columns</strong>: toda coluna tem uma <strong>descrição em português</strong>. Essas descrições são lidas pela IA nos próximos passos, então quanto melhor documentado o dado, melhores as respostas.</li>
+<li>Abra a aba <strong>Data Preview</strong> para ver uma amostra.</li>
+</ol>
+<div class="admonition info">
+<p class="admonition-title">Documentação com IA</p>
+<p>Se uma tabela não tiver descrição, o botão <strong>Generate with Cortex</strong> cria uma automaticamente a partir da estrutura e de uma amostra dos dados.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>Onde</th>
+<th>Para quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RAW_MES</code>, <code>RAW_SAP</code>, <code>ARQUIVOS</code></td>
+<td>Dados como chegam das fontes (camada bronze)</td>
+</tr>
+<tr>
+<td><code>PRATA</code></td>
+<td>Dados limpos e integrados MES + SAP</td>
+</tr>
+<tr>
+<td><code>OURO</code></td>
+<td>Indicadores prontos para dashboards e agentes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>2. Sua primeira consulta (SELECT)</h3>
+<p>Você pode consultar qualquer tabela que viu no catálogo. Abra uma <strong>SQL File</strong> em <strong>Projects » Workspaces » + » SQL File</strong>, escolha o warehouse <code>CSN_WH</code> e rode (selecione o comando e use <strong>Ctrl/Cmd + Enter</strong>):</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- 1. Veja todos os equipamentos da usina</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span><span class="p">;</span>
+
+<span class="c1">-- 2. Filtre: só os equipamentos da Aciaria</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">NOME_EQUIPAMENTO</span><span class="p">,</span><span class="w"> </span><span class="n">CAPACIDADE_NOMINAL_T_H</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">AREA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Aciaria'</span><span class="p">;</span>
+
+<span class="c1">-- 3. Agregue: quantos equipamentos e qual a capacidade por área</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">AREA</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">QTD_EQUIPAMENTOS</span><span class="p">,</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">CAPACIDADE_NOMINAL_T_H</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CAPACIDADE_T_H</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">AREA</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">CAPACIDADE_T_H</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">Verifique</p>
+<p>A consulta 3 deve mostrar <strong>5 áreas</strong>, com a <strong>Aciaria</strong> na frente (6 equipamentos, 1.620 t/h).</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Não sabe SQL? Peça ao CoCo</p>
+<p>Abra o painel do CoCo e escreva: <em>"Mostre a capacidade nominal total por área da tabela CSN_HOL.RAW_MES.EQUIPAMENTOS"</em>. Ele escreve e roda o SQL para você.</p>
+</div>
+<hr />
+<h3>3. Crie sua primeira tabela</h3>
+<p>Vamos criar uma tabela pequena para anotar os equipamentos que você quer acompanhar, guardá-la no schema <code>PRATA</code> e relacioná-la com o cadastro:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- 1. Criar a tabela (com comentários, como as demais)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">MINHA_PRIMEIRA_TABELA</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Codigo do equipamento acompanhado.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OBSERVACAO</span><span class="w">     </span><span class="nb">VARCHAR</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Anotacao livre sobre o equipamento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">PRIORIDADE</span><span class="w">     </span><span class="nb">NUMBER</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Prioridade de 1 (alta) a 3 (baixa).'</span>
+<span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Tabela de pratica do HOL 1: equipamentos que quero acompanhar.'</span><span class="p">;</span>
+
+<span class="c1">-- 2. Inserir duas linhas</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">MINHA_PRIMEIRA_TABELA</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w">  </span><span class="p">(</span><span class="s1">'LTQ-02'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Vibracao no cilindro, acompanhar de perto'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="w">  </span><span class="p">(</span><span class="s1">'LC-02'</span><span class="p">,</span><span class="w">  </span><span class="s1">'Divergencia MES x SAP'</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+
+<span class="c1">-- 3. Consultar e cruzar com o cadastro de equipamentos (JOIN)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">M</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">NOME_EQUIPAMENTO</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">AREA</span><span class="p">,</span><span class="w"> </span><span class="n">M</span><span class="p">.</span><span class="n">OBSERVACAO</span><span class="p">,</span><span class="w"> </span><span class="n">M</span><span class="p">.</span><span class="n">PRIORIDADE</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">MINHA_PRIMEIRA_TABELA</span><span class="w"> </span><span class="n">M</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">M</span><span class="p">.</span><span class="n">PRIORIDADE</span><span class="p">;</span>
+</code></pre></div>
+<p>Depois volte ao <strong>Catalog » CSN_HOL » PRATA » Tables</strong>: a sua tabela já aparece lá, com a descrição das colunas.</p>
+<div class="admonition question">
+<p class="admonition-title">Verifique</p>
+<p>O <code>SELECT</code> final retorna <strong>2 linhas</strong>, com o nome completo do equipamento e a área vindos do cadastro.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">O que você acabou de ver</p>
+<p><code>CREATE TABLE</code>, <code>INSERT</code>, <code>SELECT</code> e <code>JOIN</code> são os blocos básicos de tudo o que vem a seguir. Nos próximos passos o CoCo escreve esse tipo de SQL por você, mas agora você sabe ler o que ele gera.</p>
+</div>
+<details class="note">
+<summary>Limpeza (opcional, ao final do dia)</summary>
+<div class="highlight"><pre><span></span><code><span class="k">DROP</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">MINHA_PRIMEIRA_TABELA</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<hr />
+<h3>4. Busca universal</h3>
+<p>Na barra de busca do topo, digite em linguagem natural:</p>
+<div class="highlight"><pre><span></span><code>paradas de equipamento
+</code></pre></div>
+<p>O Snowflake encontra a tabela <code>EVENTOS_PARADA</code> pelo significado, não só pelo nome.</p>
+<h3>5. Warehouse</h3>
+<p>Abra <strong>Compute » Warehouses</strong> e encontre o <code>CSN_WH</code>. Ele liga sozinho quando você roda uma consulta e desliga depois de 60 segundos parado, então você só paga pelo que usa.</p>
+<hr />
+<div class="admonition success">
+<p class="admonition-title">Pronto</p>
+<p>Você navegou pelo catálogo, consultou dados, criou uma tabela e já conhece o ambiente. Agora vamos conversar com os dados usando o CoCo.</p>
+</div></div><div class="done-box"><label><input type="checkbox" data-step="1" onchange="markStepComplete(1,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-2"><div class="step-header" onclick="toggleStep(2)"><div class="step-num">2</div><h2>CoCo e pipeline com Tasks</h2><span class="step-time">25 min</span></div><div class="step-content"><h3>Objetivo</h3>
+<ol>
+<li>Usar o <strong>Cortex Code (CoCo)</strong> para entender os dados sem escrever SQL.</li>
+<li>Montar um <strong>pipeline com Tasks</strong> que leva um dado sujo da camada <strong>bronze</strong>, limpa na <strong>prata</strong> e guarda o histórico de mudanças na <strong>ouro</strong> (<strong>SCD tipo 2</strong>).</li>
+</ol>
+<hr />
+<h2>Parte A: explorando com o CoCo (10 min)</h2>
+<h3>Prompt 1 — o que tem aqui?</h3>
+<p>Abra um <strong>SQL File</strong> em <strong>Projects » Workspaces</strong>, abra o painel do CoCo e cole:</p>
+<div class="highlight"><pre><span></span><code>Estou no banco CSN_HOL, que tem dados de uma usina siderúrgica.
+Liste as tabelas dos schemas RAW_MES e RAW_SAP, explique em português
+o que cada uma guarda e como elas se relacionam.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="p">,</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="k">ROW_COUNT</span><span class="p">,</span><span class="w"> </span><span class="k">COMMENT</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">INFORMATION_SCHEMA</span><span class="p">.</span><span class="n">TABLES</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'RAW_MES'</span><span class="p">,</span><span class="w"> </span><span class="s1">'RAW_SAP'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ARQUIVOS'</span><span class="p">)</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<h3>Prompt 2 — uma pergunta de negócio</h3>
+<div class="highlight"><pre><span></span><code>Quais equipamentos tiveram mais horas de parada em novembro de 2026, usando
+RAW_MES.EVENTOS_PARADA (paradas não programadas são as com PLANEJADA = FALSE)?
+Mostre o top 5 com a categoria de parada mais frequente (em número de paradas)
+de cada um.
+</code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">Verifique</p>
+<p>O <strong>LTQ-02 (Laminador de Tiras a Quente 2)</strong> deve aparecer em 1º lugar, com paradas majoritariamente <strong>Mecânicas</strong>. Guarde o nome dele: ele volta nos próximos passos.</p>
+</div>
+<hr />
+<h2>Parte B: pipeline bronze → prata → ouro (15 min)</h2>
+<h3>A ideia</h3>
+<table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Tabela</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bronze</strong></td>
+<td><code>RAW_MES.STATUS_EQUIPAMENTO_RAW</code></td>
+<td>O dado como chega: espaços, maiúsculas e minúsculas misturadas, duplicados e nulos</td>
+</tr>
+<tr>
+<td><strong>Prata</strong></td>
+<td><code>PRATA.STATUS_EQUIPAMENTO</code></td>
+<td>O <strong>último status válido</strong> de cada equipamento, limpo e padronizado</td>
+</tr>
+<tr>
+<td><strong>Ouro</strong></td>
+<td><code>OURO.DIM_STATUS_EQUIPAMENTO</code></td>
+<td>O <strong>histórico completo</strong>: cada mudança de status vira uma nova linha (<strong>SCD tipo 2</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>Duas <strong>Tasks</strong> ligam as camadas. Uma Task é um comando SQL que o Snowflake executa sozinho, agendado ou depois de outra Task. Aqui a segunda roda <strong>depois</strong> da primeira, formando um grafo.</p>
+<div class="admonition info">
+<p class="admonition-title">O que é SCD tipo 2?</p>
+<p><em>Slowly Changing Dimension</em>: em vez de sobrescrever o valor antigo, guardamos as duas versões, com <code>VALID_FROM</code>, <code>VALID_TO</code> e <code>IS_CURRENT</code>. Assim você responde "qual era o status do LTQ-02 na semana passada?".</p>
+</div>
+<h3>Passo B1 — crie as três tabelas</h3>
+<div class="highlight"><pre><span></span><code>Crie 3 tabelas com comentários em português em todas as colunas:
+1. CSN_HOL.RAW_MES.STATUS_EQUIPAMENTO_RAW (bronze): EQUIPAMENTO_ID, STATUS,
+   RESPONSAVEL (todos VARCHAR) e DATA_CARGA (timestamp, padrão CURRENT_TIMESTAMP).
+2. CSN_HOL.PRATA.STATUS_EQUIPAMENTO (prata): as mesmas 4 colunas.
+3. CSN_HOL.OURO.DIM_STATUS_EQUIPAMENTO (ouro, SCD tipo 2): EQUIPAMENTO_ID,
+   STATUS, RESPONSAVEL, VALID_FROM, VALID_TO (timestamps) e IS_CURRENT (boolean).
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="c1">-- BRONZE: dado como chega, com sujeira</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO_RAW</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Codigo do equipamento como veio da fonte (pode ter espacos e variacao de caixa).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">STATUS</span><span class="w">         </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Status operacional informado pela area (texto livre, sem padrao).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RESPONSAVEL</span><span class="w">    </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Responsavel pelo equipamento no turno (texto livre).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATA_CARGA</span><span class="w">     </span><span class="n">TIMESTAMP_NTZ</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span><span class="p">()</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Momento em que a linha chegou ao Snowflake.'</span>
+<span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BRONZE: status dos equipamentos exatamente como chegam, com sujeira. Pratica do HOL 1.'</span><span class="p">;</span>
+
+<span class="c1">-- PRATA: ultimo status valido por equipamento, ja limpo</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Codigo do equipamento, em maiusculas e sem espacos.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">STATUS</span><span class="w">         </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Status padronizado: OPERANDO, EM MANUTENCAO ou PARADO.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RESPONSAVEL</span><span class="w">    </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Responsavel com nome padronizado (iniciais maiusculas).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATA_CARGA</span><span class="w">     </span><span class="n">TIMESTAMP_NTZ</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Momento em que a linha chegou ao Snowflake (bronze).'</span>
+<span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PRATA: ultimo status valido por equipamento, ja limpo e sem duplicidade.'</span><span class="p">;</span>
+
+<span class="c1">-- OURO: historico completo (SCD tipo 2)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DIM_STATUS_EQUIPAMENTO</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Codigo do equipamento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">STATUS</span><span class="w">         </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Status naquela versao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RESPONSAVEL</span><span class="w">    </span><span class="nb">VARCHAR</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Responsavel naquela versao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">VALID_FROM</span><span class="w">     </span><span class="n">TIMESTAMP_NTZ</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Inicio da validade desta versao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">VALID_TO</span><span class="w">       </span><span class="n">TIMESTAMP_NTZ</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Fim da validade desta versao. Nulo na versao atual.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">IS_CURRENT</span><span class="w">     </span><span class="nb">BOOLEAN</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'TRUE somente na versao vigente do equipamento.'</span>
+<span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OURO: historico completo de status por equipamento (SCD tipo 2). Cada mudanca gera uma nova linha.'</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<h3>Passo B2 — crie as duas Tasks</h3>
+<div class="highlight"><pre><span></span><code>Crie duas tasks no schema CSN_HOL.PRATA com o warehouse CSN_WH:
+1. T_BRONZE_PARA_PRATA (raiz, schedule de 1440 minutos): lê a bronze,
+   padroniza com UPPER e TRIM (INITCAP no responsável), descarta equipamento nulo
+   ou vazio, e mantém só o registro mais recente (maior DATA_CARGA) de cada
+   equipamento na prata (INSERT OVERWRITE).
+2. T_PRATA_PARA_OURO (roda AFTER a primeira): SCD tipo 2 na ouro. Primeiro fecha
+   a versão vigente (VALID_TO = agora, IS_CURRENT = FALSE) quando o status ou o
+   responsável mudou; depois insere uma nova versão vigente para quem ficou sem.
+Retome a task filha.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Task 1 (raiz): bronze -&gt; prata (limpeza e deduplicacao)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_BRONZE_PARA_PRATA</span>
+<span class="w">  </span><span class="n">WAREHOUSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CSN_WH</span>
+<span class="w">  </span><span class="n">SCHEDULE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'1440 MINUTE'</span>
+<span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Limpa o status dos equipamentos: padroniza texto, remove nulos e duplicados e mantem o ultimo registro de cada equipamento.'</span>
+<span class="k">AS</span>
+<span class="w">  </span><span class="k">INSERT</span><span class="w"> </span><span class="n">OVERWRITE</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="k">UPPER</span><span class="p">(</span><span class="k">TRIM</span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)),</span><span class="w"> </span><span class="k">UPPER</span><span class="p">(</span><span class="k">TRIM</span><span class="p">(</span><span class="n">STATUS</span><span class="p">)),</span><span class="w"> </span><span class="n">INITCAP</span><span class="p">(</span><span class="k">TRIM</span><span class="p">(</span><span class="n">RESPONSAVEL</span><span class="p">)),</span><span class="w"> </span><span class="n">DATA_CARGA</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO_RAW</span>
+<span class="w">  </span><span class="k">WHERE</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">TRIM</span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="s1">''</span>
+<span class="w">  </span><span class="n">QUALIFY</span><span class="w"> </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">UPPER</span><span class="p">(</span><span class="k">TRIM</span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">))</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">DATA_CARGA</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+
+<span class="c1">-- Task 2 (filha): prata -&gt; ouro (SCD tipo 2)</span>
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_PRATA_PARA_OURO</span>
+<span class="w">  </span><span class="n">WAREHOUSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CSN_WH</span>
+<span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'SCD tipo 2: fecha a versao antiga quando o status ou o responsavel muda e abre uma nova versao.'</span>
+<span class="w">  </span><span class="k">AFTER</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_BRONZE_PARA_PRATA</span>
+<span class="k">AS</span>
+<span class="k">EXECUTE</span><span class="w"> </span><span class="k">IMMEDIATE</span><span class="w"> </span><span class="err">$$</span>
+<span class="k">BEGIN</span>
+<span class="w">  </span><span class="k">UPDATE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DIM_STATUS_EQUIPAMENTO</span><span class="w"> </span><span class="k">G</span>
+<span class="w">     </span><span class="k">SET</span><span class="w"> </span><span class="n">VALID_TO</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span><span class="p">(),</span><span class="w"> </span><span class="n">IS_CURRENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">FALSE</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO</span><span class="w"> </span><span class="n">S</span>
+<span class="w">   </span><span class="k">WHERE</span><span class="w"> </span><span class="k">G</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">G</span><span class="p">.</span><span class="n">IS_CURRENT</span>
+<span class="w">     </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="k">G</span><span class="p">.</span><span class="n">STATUS</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">S</span><span class="p">.</span><span class="n">STATUS</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">G</span><span class="p">.</span><span class="n">RESPONSAVEL</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">S</span><span class="p">.</span><span class="n">RESPONSAVEL</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DIM_STATUS_EQUIPAMENTO</span>
+<span class="w">  </span><span class="k">SELECT</span><span class="w"> </span><span class="n">S</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">S</span><span class="p">.</span><span class="n">STATUS</span><span class="p">,</span><span class="w"> </span><span class="n">S</span><span class="p">.</span><span class="n">RESPONSAVEL</span><span class="p">,</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span><span class="p">(),</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="k">TRUE</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO</span><span class="w"> </span><span class="n">S</span>
+<span class="w">   </span><span class="k">WHERE</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DIM_STATUS_EQUIPAMENTO</span><span class="w"> </span><span class="k">G</span>
+<span class="w">                      </span><span class="k">WHERE</span><span class="w"> </span><span class="k">G</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">S</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">G</span><span class="p">.</span><span class="n">IS_CURRENT</span><span class="p">);</span>
+<span class="k">END</span><span class="p">;</span>
+<span class="err">$$</span><span class="p">;</span>
+
+<span class="c1">-- A filha precisa estar ativa para o grafo rodar (a raiz pode ficar suspensa)</span>
+<span class="k">ALTER</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_PRATA_PARA_OURO</span><span class="w"> </span><span class="n">RESUME</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<div class="admonition tip">
+<p class="admonition-title">Por que retomar a filha e não a raiz?</p>
+<p>Tasks nascem <strong>suspensas</strong>. A raiz fica suspensa de propósito para o pipeline só rodar quando você mandar (agora, com <code>EXECUTE TASK</code>). A filha precisa estar <strong>ativa</strong> para entrar no grafo.</p>
+</div>
+<h3>Passo B3 — primeira carga (dado sujo)</h3>
+<p>Carregue seis linhas na bronze e dispare o grafo:</p>
+<div class="highlight"><pre><span></span><code>Insira na CSN_HOL.RAW_MES.STATUS_EQUIPAMENTO_RAW estas linhas (sem sujeira corrigida):
+(' ltq-02 ','Operando ','ana souza'), ('LTQ-02','Operando','Ana Souza'),
+('lc-02','operando','CARLOS LIMA'), (NULL,'operando','Mariana Rocha'),
+('CV-01','OPERANDO ','mariana rocha'), ('GALV-01','em manutencao','Carlos Lima').
+Depois execute a task T_BRONZE_PARA_PRATA e aguarde terminar.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO_RAW</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">STATUS</span><span class="p">,</span><span class="w"> </span><span class="n">RESPONSAVEL</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">' ltq-02 '</span><span class="p">,</span><span class="w"> </span><span class="s1">'Operando '</span><span class="p">,</span><span class="w"> </span><span class="s1">'ana souza'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'LTQ-02'</span><span class="p">,</span><span class="w">   </span><span class="s1">'Operando'</span><span class="p">,</span><span class="w">  </span><span class="s1">'Ana Souza'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'lc-02'</span><span class="p">,</span><span class="w">    </span><span class="s1">'operando'</span><span class="p">,</span><span class="w">  </span><span class="s1">'CARLOS LIMA'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="k">NULL</span><span class="p">,</span><span class="w">       </span><span class="s1">'operando'</span><span class="p">,</span><span class="w">  </span><span class="s1">'Mariana Rocha'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'CV-01'</span><span class="p">,</span><span class="w">    </span><span class="s1">'OPERANDO '</span><span class="p">,</span><span class="w"> </span><span class="s1">'mariana rocha'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'GALV-01'</span><span class="p">,</span><span class="w">  </span><span class="s1">'em manutencao'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Carlos Lima'</span><span class="p">);</span>
+
+<span class="k">EXECUTE</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_BRONZE_PARA_PRATA</span><span class="w"> </span><span class="n">AWAIT</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO_RAW</span><span class="p">;</span><span class="w">      </span><span class="c1">-- 6 linhas sujas</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO</span><span class="p">;</span><span class="w">            </span><span class="c1">-- 4 equipamentos limpos</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DIM_STATUS_EQUIPAMENTO</span><span class="p">;</span><span class="w">         </span><span class="c1">-- 4 versoes, todas vigentes</span>
+</code></pre></div>
+</details>
+<div class="admonition question">
+<p class="admonition-title">Verifique</p>
+<ul>
+<li><strong>Bronze:</strong> 6 linhas, do jeito que entraram (com espaços, duplicado e nulo).</li>
+<li><strong>Prata:</strong> <strong>4 equipamentos</strong> limpos (<code>LTQ-02</code>, <code>LC-02</code>, <code>CV-01</code>, <code>GALV-01</code>), sem duplicado e sem o registro nulo.</li>
+<li><strong>Ouro:</strong> <strong>4 versões</strong>, todas com <code>IS_CURRENT = TRUE</code>.</li>
+</ul>
+</div>
+<h3>Passo B4 — o dado muda (segunda carga)</h3>
+<p>Agora o LTQ-02 entra em manutenção, o GALV-01 volta a operar e um equipamento novo aparece:</p>
+<div class="highlight"><pre><span></span><code>Insira mais estas linhas na bronze: ('LTQ-02','Em manutencao','Carlos Lima'),
+('galv-01',' operando','Carlos Lima'), ('CV-01','Operando','Mariana Rocha'),
+('SINT-04','Operando','Ana Souza'). Execute a task T_BRONZE_PARA_PRATA
+e aguarde. Depois mostre o histórico completo da OURO.DIM_STATUS_EQUIPAMENTO
+ordenado por equipamento e VALID_FROM.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">STATUS_EQUIPAMENTO_RAW</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">STATUS</span><span class="p">,</span><span class="w"> </span><span class="n">RESPONSAVEL</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'LTQ-02'</span><span class="p">,</span><span class="w">  </span><span class="s1">'Em manutencao'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Carlos Lima'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'galv-01'</span><span class="p">,</span><span class="w"> </span><span class="s1">' operando'</span><span class="p">,</span><span class="w">     </span><span class="s1">'Carlos Lima'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'CV-01'</span><span class="p">,</span><span class="w">   </span><span class="s1">'Operando'</span><span class="p">,</span><span class="w">      </span><span class="s1">'Mariana Rocha'</span><span class="p">),</span>
+<span class="w"> </span><span class="p">(</span><span class="s1">'SINT-04'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Operando'</span><span class="p">,</span><span class="w">      </span><span class="s1">'Ana Souza'</span><span class="p">);</span>
+
+<span class="k">EXECUTE</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_BRONZE_PARA_PRATA</span><span class="w"> </span><span class="n">AWAIT</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">STATUS</span><span class="p">,</span><span class="w"> </span><span class="n">RESPONSAVEL</span><span class="p">,</span><span class="w"> </span><span class="n">VALID_FROM</span><span class="p">,</span><span class="w"> </span><span class="n">VALID_TO</span><span class="p">,</span><span class="w"> </span><span class="n">IS_CURRENT</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DIM_STATUS_EQUIPAMENTO</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">VALID_FROM</span><span class="p">;</span><span class="w">                       </span><span class="c1">-- 7 linhas: LTQ-02 e GALV-01 com 2 versoes</span>
+</code></pre></div>
+</details>
+<div class="admonition question">
+<p class="admonition-title">Verifique: a evolução do dado</p>
+<p>A ouro agora tem <strong>7 linhas</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Equipamento</th>
+<th>O que aconteceu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LTQ-02</strong></td>
+<td>2 versões: <code>OPERANDO</code> (encerrada) e <code>EM MANUTENCAO</code> (vigente)</td>
+</tr>
+<tr>
+<td><strong>GALV-01</strong></td>
+<td>2 versões: <code>EM MANUTENCAO</code> (encerrada) e <code>OPERANDO</code> (vigente)</td>
+</tr>
+<tr>
+<td><strong>CV-01</strong> e <strong>LC-02</strong></td>
+<td>1 versão cada: nada mudou, nada foi duplicado</td>
+</tr>
+<tr>
+<td><strong>SINT-04</strong></td>
+<td>1 versão: equipamento novo</td>
+</tr>
+</tbody>
+</table>
+<p>A bronze guarda <strong>tudo que chegou</strong>, a prata mostra <strong>como está hoje</strong> e a ouro conta <strong>como chegou até aqui</strong>.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">O que você acabou de montar</p>
+<p>Um pipeline <strong>ELT</strong> completo: ingestão, limpeza e histórico, tudo em SQL, executado pelo Snowflake. No HOL 2 você vai ver a alternativa <strong>Dynamic Tables</strong>, que faz o mesmo declarando só o resultado desejado.</p>
+</div>
+<details class="note">
+<summary>Limpeza (opcional, ao final do dia)</summary>
+<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_PRATA_PARA_OURO</span><span class="w"> </span><span class="n">SUSPEND</span><span class="p">;</span>
+<span class="k">DROP</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_PRATA_PARA_OURO</span><span class="p">;</span>
+<span class="k">DROP</span><span class="w"> </span><span class="n">TASK</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">T_BRONZE_PARA_PRATA</span><span class="p">;</span>
+</code></pre></div>
+</details></div><div class="done-box"><label><input type="checkbox" data-step="2" onchange="markStepComplete(2,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-3"><div class="step-header" onclick="toggleStep(3)"><div class="step-num">3</div><h2>OEE centralizado</h2><span class="step-time">15 min</span></div><div class="step-content"><h3>O problema</h3>
+<p>Cada área calcula o OEE na sua planilha, cada uma de um jeito. Vamos criar <strong>uma única definição do OEE</strong>, como uma view na camada <strong>OURO</strong>, que todos (dashboard, analistas e agente de IA) passam a usar.</p>
+<p><strong>OEE = Disponibilidade × Performance × Qualidade</strong></p>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Fórmula</th>
+<th>Pergunta que responde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disponibilidade</td>
+<td>tempo operando / tempo planejado</td>
+<td>A máquina estava rodando?</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>toneladas produzidas / toneladas na capacidade nominal</td>
+<td>Rodou na velocidade certa?</td>
+</tr>
+<tr>
+<td>Qualidade</td>
+<td>toneladas boas / toneladas produzidas</td>
+<td>Produziu dentro da especificação?</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>Prompt para o CoCo</h3>
+<div class="highlight"><pre><span></span><code>Crie uma view CSN_HOL.OURO.VW_OEE com o OEE por equipamento, dia e turno,
+usando RAW_MES.APONTAMENTOS_PRODUCAO e RAW_MES.EQUIPAMENTOS.
+- Disponibilidade = (TEMPO_PLANEJADO_MIN - TEMPO_PARADO_MIN) / TEMPO_PLANEJADO_MIN
+- Performance = TONELADAS_PRODUZIDAS / (tempo operando em horas x CAPACIDADE_NOMINAL_T_H)
+- Qualidade = (TONELADAS_PRODUZIDAS - TONELADAS_REFUGO) / TONELADAS_PRODUZIDAS
+- OEE = Disponibilidade x Performance x Qualidade
+Calcule disponibilidade, performance, qualidade e OEE como fração de 0 a 1 (a
+conversão para % é feita nas consultas). Inclua NOME_EQUIPAMENTO, AREA, uma coluna
+MES (primeiro dia do mês), TONELADAS_PRODUZIDAS, TONELADAS_BOAS (produzidas menos
+refugo), TEMPO_PARADO_MIN e comentários em português na view e em todas as colunas.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">VW_OEE</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w">       </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Codigo do equipamento no MES (ex.: LTQ-02).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">NOME_EQUIPAMENTO</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Nome descritivo do equipamento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AREA</span><span class="w">                 </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Area da usina (Reducao, Aciaria, Laminacao a Quente, Laminacao a Frio, Galvanizacao).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATA_PRODUCAO</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Dia de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">MES</span><span class="w">                  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Primeiro dia do mes de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TURNO</span><span class="w">                </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Turno (A, B ou C).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Minutos planejados para produzir no turno.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TEMPO_PARADO_MIN</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Minutos de paradas nao programadas.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TEMPO_OPERANDO_MIN</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Minutos efetivamente operando (planejado - parado).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas totais produzidas (boas + refugo).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_BOAS</span><span class="w">       </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas dentro da especificacao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_TEORICAS</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas que seriam produzidas na capacidade nominal durante o tempo operando.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DISPONIBILIDADE</span><span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Tempo operando / tempo planejado (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">PERFORMANCE</span><span class="w">          </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas produzidas / toneladas teoricas na capacidade nominal (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUALIDADE</span><span class="w">            </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas boas / toneladas produzidas (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="w">                  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Overall Equipment Effectiveness = Disponibilidade x Performance x Qualidade (0 a 1).'</span>
+<span class="p">)</span>
+<span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OEE por equipamento, dia e turno, calculado a partir dos apontamentos do MES. Fonte unica do indicador para toda a usina.'</span>
+<span class="k">AS</span>
+<span class="k">SELECT</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">NOME_EQUIPAMENTO</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">AREA</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">DATA_PRODUCAO</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATE_TRUNC</span><span class="p">(</span><span class="s1">'MONTH'</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">DATA_PRODUCAO</span><span class="p">)</span><span class="w">                          </span><span class="k">AS</span><span class="w"> </span><span class="n">MES</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TURNO</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="w">                    </span><span class="k">AS</span><span class="w"> </span><span class="n">TEMPO_OPERANDO_MIN</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_REFUGO</span><span class="w">                   </span><span class="k">AS</span><span class="w"> </span><span class="n">TONELADAS_BOAS</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">CAPACIDADE_NOMINAL_T_H</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">TONELADAS_TEORICAS</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">DISPONIBILIDADE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">TONELADAS_TEORICAS</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w">        </span><span class="k">AS</span><span class="w"> </span><span class="n">PERFORMANCE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_BOAS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="n">QUALIDADE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DISPONIBILIDADE</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PERFORMANCE</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">QUALIDADE</span><span class="w">                     </span><span class="k">AS</span><span class="w"> </span><span class="n">OEE</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">APONTAMENTOS_PRODUCAO</span><span class="w"> </span><span class="n">A</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">);</span>
+</code></pre></div>
+</details>
+<h3>Verifique</h3>
+<p>Peça ao CoCo: <em>"Mostre o OEE médio mensal do LTQ-02 em 2026"</em>, ou rode:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">MES</span><span class="p">,</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">OEE</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">OEE_PCT</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">VW_OEE</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LTQ-02'</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">Resultado esperado</p>
+<p>OEE em torno de <strong>85%</strong> de janeiro a julho, caindo para cerca de <strong>45%</strong> a partir de setembro. A queda vem da <strong>disponibilidade</strong>.</p>
+</div></div><div class="done-box"><label><input type="checkbox" data-step="3" onchange="markStepComplete(3,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-4"><div class="step-header" onclick="toggleStep(4)"><div class="step-num">4</div><h2>AI Dashboard</h2><span class="step-time">20 min</span></div><div class="step-content"><h3>Objetivo</h3>
+<p>Pedir ao CoCo que <strong>crie o dashboard inteiro</strong> e depois <strong>refinar o resultado com prompts</strong>, sem escrever SQL. Um dos blocos usa <strong>IA para explicar a causa das paradas</strong>.</p>
+<hr />
+<h3>1. Abra o CoCo no Workspace e peça o dashboard completo</h3>
+<p>Os dashboards são criados em <strong>Workspaces</strong> e guardados como um arquivo <code>.dash</code>.</p>
+<ol>
+<li>Abra <strong>Projects » Workspaces</strong>.</li>
+<li>Escolha <strong>Create » Dashboard</strong>, ou abra o painel do CoCo e peça usando o skill <code>/dashboard</code>.</li>
+<li>Cole o prompt abaixo de uma vez:</li>
+</ol>
+<div class="highlight"><pre><span></span><code>Use o skill /dashboard para criar um dashboard chamado "OEE UPV 2026" usando o
+warehouse CSN_WH, com 5 blocos (tiles) baseados no banco CSN_HOL:
+
+1. SCORECARD: OEE médio da usina em novembro/2026, o de outubro/2026 e a
+   disponibilidade média de novembro/2026, em %, usando OURO.VW_OEE.
+2. LINHA: OEE médio mensal por AREA em 2026, em %, usando OURO.VW_OEE
+   (eixo X = mês, série = área).
+3. BARRAS: ranking de equipamentos pelo OEE médio de novembro/2026, do pior para
+   o melhor, mostrando também disponibilidade, performance e qualidade em %.
+4. BARRAS: horas de paradas não programadas por categoria desde setembro/2026,
+   da maior para a menor, usando RAW_MES.EVENTOS_PARADA.
+5. IA: descubra o equipamento com pior OEE em novembro/2026 e use a função
+   AI_AGG sobre DESCRICAO_OPERADOR (paradas não programadas desde setembro)
+   para resumir em português, em até 3 tópicos, a causa principal e uma
+   recomendação. Mostre como tabela.
+
+Escolha o tipo de gráfico mais adequado para cada bloco e dê um título claro
+em português a cada um.
+</code></pre></div>
+<p>Aprove a execução quando o CoCo pedir. Ele gera o arquivo <code>.dash</code> e o abre. Revise os blocos gerados.</p>
+<div class="admonition tip">
+<p class="admonition-title">Demorou ou veio incompleto?</p>
+<p>Peça: <em>"Faltou o bloco X, adicione ao dashboard."</em> O CoCo continua de onde parou.</p>
+</div>
+<h3>2. O que conferir</h3>
+<table>
+<thead>
+<tr>
+<th>Bloco</th>
+<th>O que deve aparecer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Scorecard</td>
+<td>OEE de novembro bem abaixo do de outubro</td>
+</tr>
+<tr>
+<td>2. Linha</td>
+<td>Uma área (Laminação a Quente) caindo a partir de agosto</td>
+</tr>
+<tr>
+<td>3. Ranking</td>
+<td><strong>LTQ-02</strong> em último, com a disponibilidade baixa</td>
+</tr>
+<tr>
+<td>4. Pareto</td>
+<td>Categoria <strong>Mecânica</strong> muito à frente das demais</td>
+</tr>
+<tr>
+<td>5. IA</td>
+<td>Texto citando <strong>vibração</strong> nos cilindros e uma recomendação</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>3. Refine com prompts</h3>
+<p>Cole um de cada vez e compare o antes e o depois.</p>
+<p><strong>Ajuste 1: o gráfico</strong>
+<div class="highlight"><pre><span></span><code>No dashboard "OEE UPV 2026", troque o bloco de linha por um gráfico de área
+empilhada, use uma cor de destaque para a Laminação a Quente e deixe o eixo Y
+de 0 a 100%.
+</code></pre></div></p>
+<p><strong>Ajuste 2: o bloco de IA</strong>
+<div class="highlight"><pre><span></span><code>Altere o bloco de IA para analisar os dois equipamentos com pior OEE em vez de
+um só. Para cada um, traga a causa principal e uma ação recomendada para a
+manutenção, em até 2 linhas cada.
+</code></pre></div></p>
+<p><strong>Ajuste 3: filtro e período</strong>
+<div class="highlight"><pre><span></span><code>Adicione ao dashboard um filtro por AREA que valha para todos os blocos (junte com
+RAW_MES.EQUIPAMENTOS onde a tabela não tiver a área) e outro para escolher o mês,
+com novembro/2026 como padrão.
+</code></pre></div></p>
+<h3>4. Publique e compartilhe</h3>
+<ol>
+<li>No Workspace, com o arquivo <code>.dash</code> aberto, clique em <strong>Publish artifact</strong> (ou <strong>Share</strong>, se já publicou).</li>
+<li>Em <strong>Who has access</strong>, adicione quem deve ver (por padrão só você tem acesso) e escolha <strong>Can view</strong>.</li>
+<li>Clique em <strong>Create</strong> e copie o link.</li>
+</ol>
+<p>Os blocos executam as consultas ao vivo, com as permissões de quem abre. Para a atividade, basta mostrar o dashboard no próprio Workspace.</p>
+<div class="admonition info">
+<p class="admonition-title">O que aconteceu aqui?</p>
+<p>Você descreveu o que queria e o CoCo escreveu as consultas, escolheu os gráficos e montou o dashboard. A função <strong>AI_AGG</strong> leu centenas de relatos que os operadores digitaram no MES e escreveu um diagnóstico, tudo dentro do Snowflake.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Se o CoCo não conseguir criar o dashboard direto</p>
+<p>Escolha <strong>Create » Dashboard</strong> no Workspace e crie os blocos manualmente: adicione um bloco, cole a consulta, escolha o tipo de gráfico. Peça ao CoCo: <em>"Escreva a consulta do bloco 3 (ranking de equipamentos)"</em>, uma por vez. O facilitador tem as consultas de referência.</p>
+</div>
+<hr />
+<div class="admonition success">
+<p class="admonition-title">Fim do HOL 1</p>
+<p>Você criou um indicador único de OEE e um dashboard com IA. No <strong>HOL 2</strong> vamos ingerir uma planilha, integrar MES e SAP e criar um agente que responde <em>"por que o OEE caiu?"</em>.</p>
+</div></div><div class="done-box"><label><input type="checkbox" data-step="4" onchange="markStepComplete(4,this.checked)"> Marcar passo como concluído</label></div></section></main></div><footer>© 2026 Snowflake Inc. All Rights Reserved. | Backup do guia do Snow Day CSN</footer>
+<script>
+const KEY='csn_hol1';let done=JSON.parse(localStorage.getItem(KEY)||'[]');
+function copyCode(b){const t=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(t);b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar',1500)}
+function toggleStep(n){document.getElementById('step-'+n).classList.toggle('collapsed')}
+function markStepComplete(n,c){done=done.filter(x=>x!==n);if(c)done.push(n);localStorage.setItem(KEY,JSON.stringify(done));render()}
+function render(){const total=4;document.querySelectorAll('nav a[data-step]').forEach(a=>a.classList.toggle('done',done.includes(+a.dataset.step)));
+document.querySelectorAll('.done-box input').forEach(i=>i.checked=done.includes(+i.dataset.step));document.querySelector('.prog div').style.width=(done.length/total*100)+'%'}
+document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='btn-copy';b.setAttribute('onclick','copyCode(this)');b.textContent='Copiar';p.appendChild(b)});
+render();
+</script></body></html>

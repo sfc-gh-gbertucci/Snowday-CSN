@@ -1,0 +1,821 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOL 2: Do arquivo ao agente | Snow Day CSN</title><style>
+:root{--sf:#29B5E8;--mid:#11567F;--dark:#0a3a5c;--grey:#5B5B5B;--bg:#F5F7FA;--w:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Lato,Arial,sans-serif;color:#262626;background:var(--bg);line-height:1.55}
+h1,h2,h3,.nav-title{font-family:Montserrat,Arial,sans-serif}
+header.hero{background:linear-gradient(135deg,#11567F 0%,#0a3a5c 100%);color:#fff;padding:36px 40px}
+header.hero h1{margin:0 0 6px;text-transform:uppercase;letter-spacing:.5px;font-size:1.8rem}
+header.hero p{margin:0 0 14px;opacity:.9}.meta span{display:inline-block;background:rgba(255,255,255,.15);border-radius:20px;padding:3px 12px;margin:0 8px 6px 0;font-size:.85rem}
+.tags span{background:var(--sf);color:#fff}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav{width:290px;flex:none;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;padding:20px 14px;background:#fff;border-right:1px solid #dde3ea}
+nav .nav-title{font-size:.8rem;text-transform:uppercase;color:var(--grey);margin:0 0 10px;letter-spacing:.5px}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;color:#262626;text-decoration:none;font-size:.9rem}
+nav a:hover{background:#eaf6fc}nav a.done{color:#2e7d32}.nav-time{color:var(--grey);font-size:.78rem;white-space:nowrap}
+.prog{height:6px;background:#dde3ea;border-radius:3px;margin:12px 0}.prog div{height:100%;background:var(--sf);border-radius:3px;width:0}
+main{flex:1;min-width:0;padding:24px 32px 60px}
+.warn{border-left:4px solid #FF9F36;background:#fff7ec;padding:12px 16px;border-radius:6px;margin-bottom:22px}
+.step{background:var(--w);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:22px;overflow:hidden}
+.step-header{display:flex;align-items:center;gap:12px;padding:16px 22px;background:#fff;border-bottom:3px solid var(--sf);cursor:pointer}
+.step-num{background:var(--mid);color:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.step-header h2{margin:0;font-size:1.1rem;flex:1}.step-time{color:var(--grey);font-size:.85rem}
+.step-content{padding:18px 26px}.step.collapsed .step-content{display:none}
+.done-box{display:flex;align-items:center;gap:8px;padding:10px 26px;border-top:1px solid #eee;font-size:.9rem;color:var(--grey)}
+h3{color:var(--mid);font-size:1rem;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.3px}
+pre{position:relative;background:#0d2a3d;color:#e8f4fa;padding:14px 16px;border-radius:8px;overflow:auto;font-size:.82rem;line-height:1.45}
+code{font-family:Menlo,Consolas,monospace}p code,li code,td code{background:#eaf2f7;padding:1px 5px;border-radius:4px;font-size:.88em}
+.btn-copy{position:absolute;top:6px;right:6px;background:var(--sf);color:#fff;border:0;border-radius:4px;padding:3px 10px;font-size:.75rem;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9rem}th{background:var(--mid);color:#fff;text-align:left}th,td{border:1px solid #d6dde4;padding:6px 10px}
+.admonition{border-left:4px solid var(--sf);background:#eef8fd;padding:6px 16px;border-radius:6px;margin:14px 0}.admonition-title{font-weight:700;margin:6px 0}
+.admonition.warning{border-color:#FF9F36;background:#fff7ec}.admonition.success{border-color:#2e7d32;background:#eef7ee}.admonition.question{border-color:#7B5EA7;background:#f4f0fa}
+details{border:1px solid #cfd8e0;border-radius:6px;margin:12px 0;background:#fafcfe}details>summary{cursor:pointer;padding:8px 14px;font-weight:700;color:var(--mid)}details>*:not(summary){margin:0 14px 12px}
+footer{text-align:center;color:var(--grey);font-size:.8rem;padding:24px}
+@media(max-width:860px){.layout{display:block}nav{position:static;width:auto;height:auto}}
+@media print{nav,.btn-copy{display:none}.step.collapsed .step-content{display:block}}
+</style></head><body>
+<header class="hero"><h1>HOL 2: Do arquivo ao agente</h1><p>Planilha Excel, IA nos textos, Dynamic Tables MES x SAP, camada semântica e agente</p>
+<div class="meta"><span>⏱ 110 min de conteúdo</span><span>6 passos</span><span>Nível: intermediário</span></div><div class="meta tags"><span>Ingestão</span><span>AISQL</span><span>Dynamic Tables</span><span>Semantic View</span><span>Snowflake Intelligence</span></div></header>
+<div class="layout"><nav><div class="nav-title">Passos</div><a href="#step-1" data-step="1"><span>1. Do arquivo ao agente</span><span class="nav-time">10 min</span></a><a href="#step-2" data-step="2"><span>2. Ingestão de planilha Excel</span><span class="nav-time">20 min</span></a><a href="#step-3" data-step="3"><span>3. IA nos textos dos questionários</span><span class="nav-time">15 min</span></a><a href="#step-4" data-step="4"><span>4. Integração MES x SAP com Dynamic Tables</span><span class="nav-time">20 min</span></a><a href="#step-5" data-step="5"><span>5. Camada semântica</span><span class="nav-time">20 min</span></a><a href="#step-6" data-step="6"><span>6. Agente no Snowflake Intelligence</span><span class="nav-time">25 min</span></a><div class="prog"><div></div></div></nav><main>
+<div class="warn"><strong>Dados de teste.</strong> Este laboratório usa dados sintéticos de uma usina siderúrgica fictícia (UPV). Nomes, métricas e textos são inventados e não representam informações reais da CSN.</div>
+<section class="step" id="step-1"><div class="step-header" onclick="toggleStep(1)"><div class="step-num">1</div><h2>Do arquivo ao agente</h2><span class="step-time">10 min</span></div><div class="step-content"><h3>Aonde vamos chegar</h3>
+<p>No fim deste lab, qualquer pessoa da usina vai poder perguntar, em português, para um <strong>agente de IA</strong>:</p>
+<blockquote>
+<p><em>"Por que o OEE do LTQ-02 caiu a partir de agosto? O que dizem os operadores?"</em></p>
+</blockquote>
+<p>O agente vai responder combinando <strong>números</strong> (OEE, rendimento, MES x SAP) com <strong>textos</strong> (relatos de parada e questionários de segurança).</p>
+<table>
+<thead>
+<tr>
+<th>Passo</th>
+<th>Tema</th>
+<th>Duração</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#step-2">1</a></td>
+<td>Ingestão de uma planilha Excel</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td><a href="#step-3">2</a></td>
+<td>IA nos textos dos questionários</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td><a href="#step-4">3</a></td>
+<td>Integração MES x SAP com Dynamic Tables</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td><a href="#step-5">4</a></td>
+<td>Camada semântica</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td><a href="#step-6">5</a></td>
+<td>Agente no Snowflake Intelligence</td>
+<td>25 min</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>Não fez o HOL 1?</h3>
+<p>O HOL 2 usa a view <code>OURO.VW_OEE</code> criada no HOL 1. Se ela ainda não existe na sua conta, rode o script abaixo em uma worksheet:</p>
+<details class="example">
+<summary>Script de recuperação (cria a OURO.VW_OEE)</summary>
+<div class="highlight"><pre><span></span><code><span class="c1">-- ARQUIVO GERADO por dev/build_templates.py - edite as fontes em dataops/event/csn/</span>
+<span class="c1">-- HOL 2 | Recuperacao: cria a view de OEE do HOL 1 para quem nao fez o HOL 1.</span>
+<span class="n">USE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">ACCOUNTADMIN</span><span class="p">;</span>
+<span class="n">USE</span><span class="w"> </span><span class="n">WAREHOUSE</span><span class="w"> </span><span class="n">CSN_WH</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">VW_OEE</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w">       </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Codigo do equipamento no MES (ex.: LTQ-02).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">NOME_EQUIPAMENTO</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Nome descritivo do equipamento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AREA</span><span class="w">                 </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Area da usina (Reducao, Aciaria, Laminacao a Quente, Laminacao a Frio, Galvanizacao).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATA_PRODUCAO</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Dia de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">MES</span><span class="w">                  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Primeiro dia do mes de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TURNO</span><span class="w">                </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Turno (A, B ou C).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Minutos planejados para produzir no turno.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TEMPO_PARADO_MIN</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Minutos de paradas nao programadas.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TEMPO_OPERANDO_MIN</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Minutos efetivamente operando (planejado - parado).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas totais produzidas (boas + refugo).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_BOAS</span><span class="w">       </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas dentro da especificacao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_TEORICAS</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas que seriam produzidas na capacidade nominal durante o tempo operando.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DISPONIBILIDADE</span><span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Tempo operando / tempo planejado (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">PERFORMANCE</span><span class="w">          </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas produzidas / toneladas teoricas na capacidade nominal (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUALIDADE</span><span class="w">            </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas boas / toneladas produzidas (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="w">                  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Overall Equipment Effectiveness = Disponibilidade x Performance x Qualidade (0 a 1).'</span>
+<span class="p">)</span>
+<span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OEE por equipamento, dia e turno, calculado a partir dos apontamentos do MES. Fonte unica do indicador para toda a usina.'</span>
+<span class="k">AS</span>
+<span class="k">SELECT</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">NOME_EQUIPAMENTO</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">AREA</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">DATA_PRODUCAO</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATE_TRUNC</span><span class="p">(</span><span class="s1">'MONTH'</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">DATA_PRODUCAO</span><span class="p">)</span><span class="w">                          </span><span class="k">AS</span><span class="w"> </span><span class="n">MES</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TURNO</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="w">                    </span><span class="k">AS</span><span class="w"> </span><span class="n">TEMPO_OPERANDO_MIN</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_REFUGO</span><span class="w">                   </span><span class="k">AS</span><span class="w"> </span><span class="n">TONELADAS_BOAS</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">CAPACIDADE_NOMINAL_T_H</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">TONELADAS_TEORICAS</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PARADO_MIN</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TEMPO_PLANEJADO_MIN</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">DISPONIBILIDADE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">TONELADAS_TEORICAS</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w">        </span><span class="k">AS</span><span class="w"> </span><span class="n">PERFORMANCE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_BOAS</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">A</span><span class="p">.</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="n">QUALIDADE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DISPONIBILIDADE</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">PERFORMANCE</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">QUALIDADE</span><span class="w">                     </span><span class="k">AS</span><span class="w"> </span><span class="n">OEE</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">APONTAMENTOS_PRODUCAO</span><span class="w"> </span><span class="n">A</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">);</span>
+</code></pre></div>
+</details></div><div class="done-box"><label><input type="checkbox" data-step="1" onchange="markStepComplete(1,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-2"><div class="step-header" onclick="toggleStep(2)"><div class="step-num">2</div><h2>Ingestão de planilha Excel</h2><span class="step-time">20 min</span></div><div class="step-content"><h3>O cenário</h3>
+<p>A área de Segurança consolida os <strong>questionários de inspeção, DDS e clima</strong> em uma planilha Excel. Hoje ela circula por e-mail. Vamos trazê-la para o Snowflake, onde pode ser cruzada com os dados de produção.</p>
+<hr />
+<h3>1. Baixe a planilha</h3>
+<p><a class="md-button" href="assets/dados/questionarios_seguranca.xlsx">:material-download: questionarios_seguranca.xlsx</a>
+<a class="md-button" href="assets/dados/questionarios_seguranca.csv">:material-download: questionarios_seguranca.csv</a></p>
+<p>Abra o <code>.xlsx</code> no Excel para ver o conteúdo: 1.800 respostas com nota de 1 a 5 e um comentário livre.</p>
+<div class="admonition info">
+<p class="admonition-title">Excel → CSV</p>
+<p>O carregamento pelo Snowsight aceita <strong>CSV, JSON, Parquet, Avro, ORC e XML</strong>. No Excel, use <strong>Arquivo » Salvar como » CSV UTF-8</strong>. Se preferir, use o <code>.csv</code> que já está pronto acima.</p>
+</div>
+<h3>2. Carregue pelo Snowsight</h3>
+<ol>
+<li>Abra <strong>Ingestion » Add Data » Load data into a Table</strong>.</li>
+<li>Arraste o arquivo <code>questionarios_seguranca.csv</code>.</li>
+<li>Escolha a tabela de destino: <strong>CSN_HOL » ARQUIVOS » QUESTIONARIOS_SEGURANCA</strong>.</li>
+<li>Em <strong>File format</strong>, confira <strong>Header: Skip first line</strong> e <strong>Field optionally enclosed by: Double quote</strong>.</li>
+<li>Clique em <strong>Load</strong>.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">A tabela já existia vazia</p>
+<p>Criamos a tabela de destino com <strong>comentários em todas as colunas</strong>. Assim o catálogo e a IA já sabem o que cada campo significa no momento em que o dado chega.</p>
+</div>
+<h3>3. Verifique com o CoCo</h3>
+<div class="highlight"><pre><span></span><code>Quantas respostas existem em CSN_HOL.ARQUIVOS.QUESTIONARIOS_SEGURANCA?
+Mostre a nota média de segurança por área e por mês.
+</code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">Resultado esperado</p>
+<p><strong>1.800</strong> respostas.</p>
+</div>
+<details class="warning">
+<summary>Plano B: carregar por SQL (o arquivo já está num stage)</summary>
+<div class="highlight"><pre><span></span><code><span class="k">COPY</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">ARQUIVOS</span><span class="p">.</span><span class="n">QUESTIONARIOS_SEGURANCA</span>
+<span class="k">FROM</span><span class="w"> </span><span class="o">@</span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">ARQUIVOS</span><span class="p">.</span><span class="n">STG_PLANILHAS</span><span class="o">/</span><span class="n">questionarios_seguranca</span><span class="p">.</span><span class="n">csv</span>
+<span class="n">FILE_FORMAT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">FORMAT_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CSN_HOL.ARQUIVOS.FF_CSV'</span><span class="p">);</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">RESPOSTAS</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">ARQUIVOS</span><span class="p">.</span><span class="n">QUESTIONARIOS_SEGURANCA</span><span class="p">;</span><span class="w">  </span><span class="c1">-- esperado: 1800</span>
+</code></pre></div>
+</details></div><div class="done-box"><label><input type="checkbox" data-step="2" onchange="markStepComplete(2,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-3"><div class="step-header" onclick="toggleStep(3)"><div class="step-num">3</div><h2>IA nos textos dos questionários</h2><span class="step-time">15 min</span></div><div class="step-content"><h3>O problema</h3>
+<p>Ninguém consegue ler 1.800 comentários livres. Vamos usar as <strong>funções de IA do Snowflake (AISQL)</strong>, direto no SQL, para:</p>
+<ul>
+<li><strong>AI_CLASSIFY</strong>: classificar o <strong>tema</strong> de cada comentário (manutenção, EPI, calor, pressão por produção…)</li>
+<li><strong>AI_SENTIMENT</strong>: identificar o <strong>sentimento</strong> (positivo, neutro, negativo)</li>
+</ul>
+<hr />
+<h3>Prompt para o CoCo</h3>
+<div class="highlight"><pre><span></span><code>Crie a tabela CSN_HOL.PRATA.QUESTIONARIOS_IA a partir de
+CSN_HOL.ARQUIVOS.QUESTIONARIOS_SEGURANCA com duas colunas novas:
+- TEMA: use AI_CLASSIFY em RESPOSTA_ABERTA com as categorias
+  'Equipamento e Manutencao', 'EPI e Sinalizacao', 'Calor e Ergonomia',
+  'Pressao por Producao', 'Organizacao e Limpeza', 'Treinamento', 'Elogio'
+  e guarde só o rótulo escolhido, como texto
+- SENTIMENTO: use AI_SENTIMENT em RESPOSTA_ABERTA e guarde o sentimento geral
+  como texto (positive, neutral, negative ou mixed)
+Comente a tabela e todas as colunas em português.
+Depois mostre os temas com mais respostas negativas por equipamento desde 15/08/2026.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">QUESTIONARIOS_IA</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">RESPOSTA_ID</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Identificador unico da resposta ao questionario.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATA_RESPOSTA</span><span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Data em que o questionario foi respondido.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AREA</span><span class="w">               </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Area da usina do respondente.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Equipamento ao qual a resposta se refere. Liga com RAW_MES.EQUIPAMENTOS.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TIPO_QUESTIONARIO</span><span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Inspecao de Seguranca, DDS ou Pesquisa de Clima.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">FUNCAO_RESPONDENTE</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Funcao de quem respondeu.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">NOTA_SEGURANCA</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Nota de 1 (muito inseguro) a 5 (muito seguro).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RESPOSTA_ABERTA</span><span class="w">    </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Comentario livre do respondente.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TEMA</span><span class="w">               </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Tema principal da resposta, classificado por IA (AI_CLASSIFY).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">SENTIMENTO</span><span class="w">         </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Sentimento da resposta classificado por IA: positive, neutral, negative ou mixed (AI_SENTIMENT).'</span>
+<span class="p">)</span>
+<span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Respostas dos questionarios de seguranca enriquecidas com IA: tema (AI_CLASSIFY) e sentimento (AI_SENTIMENT).'</span>
+<span class="k">AS</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">Q</span><span class="p">.</span><span class="o">*</span><span class="p">,</span>
+<span class="w">       </span><span class="n">AI_CLASSIFY</span><span class="p">(</span><span class="n">Q</span><span class="p">.</span><span class="n">RESPOSTA_ABERTA</span><span class="p">,</span>
+<span class="w">           </span><span class="p">[</span><span class="s1">'Equipamento e Manutencao'</span><span class="p">,</span><span class="w"> </span><span class="s1">'EPI e Sinalizacao'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Calor e Ergonomia'</span><span class="p">,</span>
+<span class="w">            </span><span class="s1">'Pressao por Producao'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Organizacao e Limpeza'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Treinamento'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Elogio'</span><span class="p">]):</span><span class="n">labels</span><span class="p">[</span><span class="mi">0</span><span class="p">]::</span><span class="nb">VARCHAR</span><span class="p">,</span>
+<span class="w">       </span><span class="n">AI_SENTIMENT</span><span class="p">(</span><span class="n">Q</span><span class="p">.</span><span class="n">RESPOSTA_ABERTA</span><span class="p">):</span><span class="n">categories</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span><span class="n">sentiment</span><span class="p">::</span><span class="nb">VARCHAR</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">ARQUIVOS</span><span class="p">.</span><span class="n">QUESTIONARIOS_SEGURANCA</span><span class="w"> </span><span class="n">Q</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">TEMA</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">RESPOSTAS</span><span class="p">,</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">NOTA_SEGURANCA</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">NOTA_MEDIA</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">QUESTIONARIOS_IA</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">DATA_RESPOSTA</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s1">'2026-08-15'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">SENTIMENTO</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'negative'</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">RESPOSTAS</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<h3>O que observar</h3>
+<ul>
+<li>Leva cerca de 1 minuto: são 1.800 chamadas de IA, executadas em paralelo pelo warehouse.</li>
+<li>Os dados não saem do Snowflake, e os modelos rodam dentro da plataforma.</li>
+</ul>
+<div class="admonition question">
+<p class="admonition-title">Resultado esperado</p>
+<p>O <strong>LTQ-02</strong> lidera as respostas negativas com o tema <strong>Equipamento e Manutenção</strong>, e os comentários falam de <strong>vibração no cilindro</strong>.</p>
+</div></div><div class="done-box"><label><input type="checkbox" data-step="3" onchange="markStepComplete(3,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-4"><div class="step-header" onclick="toggleStep(4)"><div class="step-num">4</div><h2>Integração MES x SAP com Dynamic Tables</h2><span class="step-time">20 min</span></div><div class="step-content"><h3>O problema</h3>
+<p>O <strong>MES</strong> registra o que a máquina produziu por turno. O <strong>SAP</strong> registra o que foi confirmado na ordem de produção e o que foi consumido de material. Quando os dois não batem, ninguém confia no número. Vamos montar um <strong>pipeline automático</strong> que:</p>
+<ol>
+<li>Consolida a produção do MES por ordem SAP</li>
+<li><strong>Concilia MES x SAP</strong> e marca as ordens divergentes</li>
+<li>Gera o <strong>relatório de rendimento metálico</strong> (toneladas boas / carga metálica) e o custo por tonelada</li>
+</ol>
+<h3>Por que Dynamic Tables?</h3>
+<p>Uma <strong>Dynamic Table</strong> é só um <code>SELECT</code> + um <code>TARGET_LAG</code> (o atraso máximo aceito). O Snowflake mantém o resultado atualizado sozinho, sem agendador, sem orquestração e só processando o que mudou.</p>
+<hr />
+<h3>Prompt para o CoCo</h3>
+<div class="highlight"><pre><span></span><code>Crie um pipeline com Dynamic Tables no banco CSN_HOL, warehouse CSN_WH,
+com comentários em português na tabela e em todas as colunas:
+1. PRATA.DT_PRODUCAO_POR_ORDEM (TARGET_LAG = DOWNSTREAM): soma por ORDEM_ID,
+   EQUIPAMENTO_ID e DATA_PRODUCAO as toneladas produzidas e as toneladas boas
+   (produzidas - refugo) de RAW_MES.APONTAMENTOS_PRODUCAO.
+2. OURO.DT_CONCILIACAO_MES_SAP (TARGET_LAG = 1 hour): compare as toneladas boas
+   do MES com TONELADAS_CONFIRMADAS_SAP de RAW_SAP.ORDENS_PRODUCAO, calcule a
+   diferença em t e em %, e um STATUS_CONCILIACAO: 'SEM CONFIRMACAO SAP' se nulo,
+   'DIVERGENTE' se a diferença passar de 2%, senão 'OK'. Inclua a AREA do equipamento.
+3. OURO.DT_RENDIMENTO_METALICO (TARGET_LAG = 1 hour): por mês e equipamento,
+   toneladas boas, carga metálica consumida (RAW_SAP.CONSUMO_MATERIAIS com
+   TIPO_MATERIAL = 'CARGA_METALICA'), rendimento metálico em %, custo total de
+   materiais em BRL e custo por tonelada boa.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">DYNAMIC</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">DT_PRODUCAO_POR_ORDEM</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">ORDEM_ID</span><span class="w">              </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Ordem de producao SAP.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Equipamento que executou a ordem.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATA_PRODUCAO</span><span class="w">         </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Dia de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas totais produzidas segundo o MES (3 turnos).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_BOAS_MES</span><span class="w">    </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas boas segundo o MES.'</span>
+<span class="p">)</span>
+<span class="w">    </span><span class="n">TARGET_LAG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'DOWNSTREAM'</span>
+<span class="w">    </span><span class="n">WAREHOUSE</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">CSN_WH</span>
+<span class="w">    </span><span class="k">COMMENT</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s1">'Producao do MES consolidada por ordem de producao SAP. Ponte entre os dois sistemas.'</span>
+<span class="k">AS</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">ORDEM_ID</span><span class="p">,</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">DATA_PRODUCAO</span><span class="p">,</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="p">),</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">TONELADAS_PRODUZIDAS</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">TONELADAS_REFUGO</span><span class="p">)</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">APONTAMENTOS_PRODUCAO</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">ALL</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">DYNAMIC</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DT_CONCILIACAO_MES_SAP</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">ORDEM_ID</span><span class="w">                  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Ordem de producao SAP.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w">            </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Equipamento que executou a ordem.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AREA</span><span class="w">                      </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Area da usina.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DATA_PRODUCAO</span><span class="w">             </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Dia de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_BOAS_MES</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas boas apontadas no MES.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_CONFIRMADAS_SAP</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas confirmadas no SAP. Nulo quando a ordem nao foi confirmada.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DIFERENCA_T</span><span class="w">               </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'SAP menos MES, em toneladas.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">DIFERENCA_PCT</span><span class="w">             </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Diferenca percentual (SAP - MES) / MES x 100.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">STATUS_CONCILIACAO</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'OK (diferenca ate 2%), DIVERGENTE (acima de 2%) ou SEM CONFIRMACAO SAP.'</span>
+<span class="p">)</span>
+<span class="w">    </span><span class="n">TARGET_LAG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'1 hour'</span>
+<span class="w">    </span><span class="n">WAREHOUSE</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">CSN_WH</span>
+<span class="w">    </span><span class="k">COMMENT</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s1">'Conciliacao diaria MES x SAP por ordem de producao: aponta ordens com toneladas divergentes ou sem confirmacao.'</span>
+<span class="k">AS</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">ORDEM_ID</span><span class="p">,</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">AREA</span><span class="p">,</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">DATA_PRODUCAO</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="w">       </span><span class="n">O</span><span class="p">.</span><span class="n">TONELADAS_CONFIRMADAS_SAP</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">O</span><span class="p">.</span><span class="n">TONELADAS_CONFIRMADAS_SAP</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">((</span><span class="n">O</span><span class="p">.</span><span class="n">TONELADAS_CONFIRMADAS_SAP</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span>
+<span class="w">       </span><span class="k">CASE</span>
+<span class="w">           </span><span class="k">WHEN</span><span class="w"> </span><span class="n">O</span><span class="p">.</span><span class="n">TONELADAS_CONFIRMADAS_SAP</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">'SEM CONFIRMACAO SAP'</span>
+<span class="w">           </span><span class="k">WHEN</span><span class="w"> </span><span class="k">ABS</span><span class="p">(</span><span class="n">O</span><span class="p">.</span><span class="n">TONELADAS_CONFIRMADAS_SAP</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">.</span><span class="mi">02</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">'DIVERGENTE'</span>
+<span class="w">           </span><span class="k">ELSE</span><span class="w"> </span><span class="s1">'OK'</span>
+<span class="w">       </span><span class="k">END</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">DT_PRODUCAO_POR_ORDEM</span><span class="w"> </span><span class="n">P</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_SAP</span><span class="p">.</span><span class="n">ORDENS_PRODUCAO</span><span class="w"> </span><span class="n">O</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">ORDEM_ID</span><span class="p">)</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span><span class="w">   </span><span class="n">E</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="k">DYNAMIC</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DT_RENDIMENTO_METALICO</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">MES</span><span class="w">                     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Primeiro dia do mes.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">EQUIPAMENTO_ID</span><span class="w">          </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Equipamento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AREA</span><span class="w">                    </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Area da usina.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">TONELADAS_BOAS</span><span class="w">          </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas boas produzidas no mes (MES).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CARGA_METALICA_T</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas de carga metalica consumidas no mes (SAP MM).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO_METALICO_PCT</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Toneladas boas / carga metalica x 100. Quanto maior, menos perda metalica.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CUSTO_MATERIAIS_BRL</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Custo total dos materiais consumidos no mes, em reais.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CUSTO_POR_TONELADA_BRL</span><span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="s1">'Custo de materiais por tonelada boa, em reais.'</span>
+<span class="p">)</span>
+<span class="w">    </span><span class="n">TARGET_LAG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'1 hour'</span>
+<span class="w">    </span><span class="n">WAREHOUSE</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">CSN_WH</span>
+<span class="w">    </span><span class="k">COMMENT</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s1">'Relatorio de rendimento metalico e custo de materiais por equipamento e mes (MES + SAP).'</span>
+<span class="k">AS</span>
+<span class="k">WITH</span><span class="w"> </span><span class="n">CONSUMO</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">ORDEM_ID</span><span class="p">,</span>
+<span class="w">           </span><span class="k">SUM</span><span class="p">(</span><span class="n">IFF</span><span class="p">(</span><span class="n">TIPO_MATERIAL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CARGA_METALICA'</span><span class="p">,</span><span class="w"> </span><span class="n">QUANTIDADE_T</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CARGA_T</span><span class="p">,</span>
+<span class="w">           </span><span class="k">SUM</span><span class="p">(</span><span class="n">VALOR_TOTAL_BRL</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CUSTO_BRL</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_SAP</span><span class="p">.</span><span class="n">CONSUMO_MATERIAIS</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">ORDEM_ID</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">DATE_TRUNC</span><span class="p">(</span><span class="s1">'MONTH'</span><span class="p">,</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">DATA_PRODUCAO</span><span class="p">),</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">AREA</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="k">C</span><span class="p">.</span><span class="n">CARGA_T</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="k">C</span><span class="p">.</span><span class="n">CARGA_T</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="k">C</span><span class="p">.</span><span class="n">CUSTO_BRL</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="k">C</span><span class="p">.</span><span class="n">CUSTO_BRL</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">P</span><span class="p">.</span><span class="n">TONELADAS_BOAS_MES</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">DT_PRODUCAO_POR_ORDEM</span><span class="w"> </span><span class="n">P</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">CONSUMO</span><span class="w"> </span><span class="k">C</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="p">(</span><span class="n">ORDEM_ID</span><span class="p">)</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">E</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">P</span><span class="p">.</span><span class="n">EQUIPAMENTO_ID</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">STATUS_CONCILIACAO</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ORDENS</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DT_CONCILIACAO_MES_SAP</span><span class="w"> </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<h3>Veja o pipeline</h3>
+<p>Abra <strong>Catalog » CSN_HOL » OURO » Dynamic Tables » DT_CONCILIACAO_MES_SAP</strong> e clique na aba <strong>Graph</strong>: o Snowflake desenha as dependências sozinho.</p>
+<div class="admonition question">
+<p class="admonition-title">Resultado esperado</p>
+<p>Cerca de <strong>360 ordens DIVERGENTES</strong>, concentradas no <strong>LC-02</strong> e na <strong>GALV-01</strong>, e 54 sem confirmação no SAP. No rendimento, o LTQ-02 fica abaixo do LTQ-01 a partir de agosto.</p>
+</div></div><div class="done-box"><label><input type="checkbox" data-step="4" onchange="markStepComplete(4,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-5"><div class="step-header" onclick="toggleStep(5)"><div class="step-num">5</div><h2>Camada semântica</h2><span class="step-time">20 min</span></div><div class="step-content"><h3>O que é uma camada semântica?</h3>
+<p>É o <strong>dicionário de negócio</strong> que fica entre as tabelas e quem faz as perguntas. Nela definimos, uma única vez:</p>
+<ul>
+<li><strong>Métricas</strong>: o que é OEE médio, rendimento metálico, ordens divergentes</li>
+<li><strong>Dimensões</strong>: por equipamento, área, mês, turno</li>
+<li><strong>Sinônimos</strong>: "LTQ" e "laminador" significam o mesmo equipamento; "divergência" é a integração MES x SAP</li>
+<li><strong>Relacionamentos</strong>: como cada tabela se liga ao cadastro de equipamentos</li>
+</ul>
+<p>Com isso, <strong>dashboards, analistas e agentes de IA usam a mesma definição</strong> de cada número.</p>
+<hr />
+<h3>Opção A — Pelo CoCo</h3>
+<div class="highlight"><pre><span></span><code>Crie uma semantic view CSN_HOL.OURO.SV_OPERACAO_UPV com as tabelas
+RAW_MES.EQUIPAMENTOS (chave EQUIPAMENTO_ID), OURO.VW_OEE, OURO.DT_RENDIMENTO_METALICO,
+OURO.DT_CONCILIACAO_MES_SAP (chave ORDEM_ID) e PRATA.QUESTIONARIOS_IA (chave
+RESPOSTA_ID), todas relacionadas a EQUIPAMENTOS por EQUIPAMENTO_ID.
+
+Dimensões principais: EQUIPAMENTO (código do equipamento, vindo de EQUIPAMENTOS),
+AREA e MES_OEE (mês da VW_OEE).
+Métricas, com estes nomes:
+- OEE_MEDIO_PCT, DISPONIBILIDADE_MEDIA_PCT, PERFORMANCE_MEDIA_PCT e
+  QUALIDADE_MEDIA_PCT: médias da VW_OEE, em %.
+- PRODUCAO_BOA_T e HORAS_PARADAS: somas da VW_OEE (toneladas boas e minutos
+  parados divididos por 60).
+- RENDIMENTO_PCT: soma das toneladas boas dividida pela soma da carga metálica
+  da DT_RENDIMENTO_METALICO, em %. CUSTO_POR_T_BRL: soma do custo dividida pela
+  soma das toneladas boas, em reais.
+- ORDENS_DIVERGENTES: quantidade de ordens com STATUS_CONCILIACAO = 'DIVERGENTE'.
+- NOTA_MEDIA: média de NOTA_SEGURANCA dos questionários.
+Adicione sinônimos em português (ex.: LTQ, laminador, divergência), sem repetir o
+mesmo sinônimo em dois objetos, e comentários em todos os itens.
+Os dados vão de jan a nov de 2026.
+</code></pre></div>
+<h3>Opção B — Pela interface (Autopilot)</h3>
+<ol>
+<li>Abra <strong>Projects » Workspaces » Add new » Semantic View</strong> para abrir o assistente <strong>Autopilot</strong>.</li>
+<li>Escolha <code>CSN_HOL.OURO</code>, nome <code>SV_OPERACAO_UPV</code>, e selecione as 5 tabelas acima.</li>
+<li>O Snowflake sugere dimensões, métricas e relacionamentos lendo os <strong>comentários das colunas</strong>. Revise e salve.</li>
+</ol>
+<details class="example">
+<summary>Solução SQL (semantic view completa)</summary>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="n">SEMANTIC</span><span class="w"> </span><span class="k">VIEW</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">SV_OPERACAO_UPV</span>
+<span class="w">  </span><span class="n">TABLES</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTOS</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">EQUIPAMENTOS</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)</span>
+<span class="w">      </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'cadastro de equipamentos'</span><span class="p">,</span><span class="w"> </span><span class="s1">'linhas de producao'</span><span class="p">,</span><span class="w"> </span><span class="s1">'maquinas'</span><span class="p">)</span>
+<span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Cadastro de equipamentos da usina.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">VW_OEE</span>
+<span class="w">      </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'eficiencia por turno'</span><span class="p">,</span><span class="w"> </span><span class="s1">'producao por turno'</span><span class="p">)</span>
+<span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OEE por equipamento, dia e turno.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DT_RENDIMENTO_METALICO</span>
+<span class="w">      </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'relatorio de rendimento'</span><span class="p">,</span><span class="w"> </span><span class="s1">'custo de materiais'</span><span class="p">)</span>
+<span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Rendimento metalico e custo de materiais por equipamento e mes.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DT_CONCILIACAO_MES_SAP</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">ORDEM_ID</span><span class="p">)</span>
+<span class="w">      </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'integracao MES SAP'</span><span class="p">,</span><span class="w"> </span><span class="s1">'divergencia'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ordens de producao'</span><span class="p">)</span>
+<span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Conciliacao de toneladas MES x SAP por ordem de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIOS</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">QUESTIONARIOS_IA</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">RESPOSTA_ID</span><span class="p">)</span>
+<span class="w">      </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'respostas de questionario'</span><span class="p">,</span><span class="w"> </span><span class="s1">'seguranca'</span><span class="p">,</span><span class="w"> </span><span class="s1">'pesquisa de clima'</span><span class="p">)</span>
+<span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Respostas de questionarios de seguranca com tema e sentimento por IA.'</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="w">  </span><span class="n">RELATIONSHIPS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">OEE_EQUIP</span><span class="w">          </span><span class="k">AS</span><span class="w"> </span><span class="n">OEE</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)</span><span class="w">           </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">EQUIPAMENTOS</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO_EQUIP</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">RENDIMENTO</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)</span><span class="w">    </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">EQUIPAMENTOS</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO_EQUIP</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">CONCILIACAO</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)</span><span class="w">   </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">EQUIPAMENTOS</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIO_EQUIP</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">QUESTIONARIOS</span><span class="w"> </span><span class="p">(</span><span class="n">EQUIPAMENTO_ID</span><span class="p">)</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">EQUIPAMENTOS</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="w">  </span><span class="n">FACTS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">F_OEE</span><span class="w">              </span><span class="k">AS</span><span class="w"> </span><span class="n">OEE</span><span class="w">              </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OEE do turno (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">F_DISPONIBILIDADE</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">DISPONIBILIDADE</span><span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Disponibilidade do turno (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">F_PERFORMANCE</span><span class="w">      </span><span class="k">AS</span><span class="w"> </span><span class="n">PERFORMANCE</span><span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Performance do turno (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">F_QUALIDADE</span><span class="w">        </span><span class="k">AS</span><span class="w"> </span><span class="n">QUALIDADE</span><span class="w">        </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Qualidade do turno (0 a 1).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">F_TON_BOAS</span><span class="w">         </span><span class="k">AS</span><span class="w"> </span><span class="n">TONELADAS_BOAS</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Toneladas boas do turno.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">F_MIN_PARADO</span><span class="w">       </span><span class="k">AS</span><span class="w"> </span><span class="n">TEMPO_PARADO_MIN</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Minutos parados no turno.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">F_TON_BOAS</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">TONELADAS_BOAS</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Toneladas boas no mes.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">F_CARGA</span><span class="w">     </span><span class="k">AS</span><span class="w"> </span><span class="n">CARGA_METALICA_T</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Carga metalica consumida no mes.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">F_CUSTO</span><span class="w">     </span><span class="k">AS</span><span class="w"> </span><span class="n">CUSTO_MATERIAIS_BRL</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Custo de materiais no mes (BRL).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">F_DIF_T</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">DIFERENCA_T</span><span class="w">      </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Diferenca SAP - MES em toneladas.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">F_NOTA</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">NOTA_SEGURANCA</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Nota de seguranca (1 a 5).'</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="w">  </span><span class="n">DIMENSIONS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">EQUIPAMENTOS</span><span class="p">.</span><span class="n">EQUIPAMENTO</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="w">   </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'equipamento'</span><span class="p">,</span><span class="w"> </span><span class="s1">'linha'</span><span class="p">,</span><span class="w"> </span><span class="s1">'LTQ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'laminador'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Codigo do equipamento (ex.: LTQ-02 = Laminador de Tiras a Quente 2).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">EQUIPAMENTOS</span><span class="p">.</span><span class="n">NOME</span><span class="w">          </span><span class="k">AS</span><span class="w"> </span><span class="n">NOME_EQUIPAMENTO</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Nome do equipamento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">EQUIPAMENTOS</span><span class="p">.</span><span class="n">AREA_USINA</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">AREA</span><span class="w">             </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'area'</span><span class="p">,</span><span class="w"> </span><span class="s1">'setor'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Area da usina.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">EQUIPAMENTOS</span><span class="p">.</span><span class="n">PRODUTO</span><span class="w">       </span><span class="k">AS</span><span class="w"> </span><span class="n">PRODUTO_SAIDA</span><span class="w">    </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Produto gerado pelo equipamento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="k">DATA</span><span class="w">                   </span><span class="k">AS</span><span class="w"> </span><span class="n">DATA_PRODUCAO</span><span class="w">    </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'dia'</span><span class="p">,</span><span class="w"> </span><span class="s1">'data'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Dia de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">MES_OEE</span><span class="w">                </span><span class="k">AS</span><span class="w"> </span><span class="n">MES</span><span class="w">              </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'mes'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Mes de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">TURNO_OEE</span><span class="w">              </span><span class="k">AS</span><span class="w"> </span><span class="n">TURNO</span><span class="w">            </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'turno'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Turno A, B ou C.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">MES_RENDIMENTO</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">MES</span><span class="w">              </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Mes do relatorio de rendimento.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">ORDEM</span><span class="w">          </span><span class="k">AS</span><span class="w"> </span><span class="n">ORDEM_ID</span><span class="w">         </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'ordem'</span><span class="p">,</span><span class="w"> </span><span class="s1">'OP'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Ordem de producao SAP.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">DATA_ORDEM</span><span class="w">     </span><span class="k">AS</span><span class="w"> </span><span class="n">DATA_PRODUCAO</span><span class="w">    </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Dia da ordem.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">STATUS</span><span class="w">         </span><span class="k">AS</span><span class="w"> </span><span class="n">STATUS_CONCILIACAO</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'status da conciliacao'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OK, DIVERGENTE ou SEM CONFIRMACAO SAP.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">DATA_QUEST</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">DATA_RESPOSTA</span><span class="w">    </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Data da resposta.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">TEMA_QUEST</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">TEMA</span><span class="w">             </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'tema'</span><span class="p">,</span><span class="w"> </span><span class="s1">'assunto'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Tema da resposta (IA).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">SENTIMENTO_QUEST</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">SENTIMENTO</span><span class="w">   </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Sentimento da resposta (IA): positive, neutral, negative, mixed.'</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="w">  </span><span class="n">METRICS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">OEE_MEDIO_PCT</span><span class="w">             </span><span class="k">AS</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">OEE</span><span class="p">.</span><span class="n">F_OEE</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">             </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'OEE medio'</span><span class="p">,</span><span class="w"> </span><span class="s1">'eficiencia global'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OEE medio em %.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">DISPONIBILIDADE_MEDIA_PCT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">OEE</span><span class="p">.</span><span class="n">F_DISPONIBILIDADE</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'disponibilidade'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Disponibilidade media em %.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">PERFORMANCE_MEDIA_PCT</span><span class="w">     </span><span class="k">AS</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">OEE</span><span class="p">.</span><span class="n">F_PERFORMANCE</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">     </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Performance media em %.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">QUALIDADE_MEDIA_PCT</span><span class="w">       </span><span class="k">AS</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">OEE</span><span class="p">.</span><span class="n">F_QUALIDADE</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">       </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Qualidade media em %.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">PRODUCAO_BOA_T</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">OEE</span><span class="p">.</span><span class="n">F_TON_BOAS</span><span class="p">)</span><span class="w">                        </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'producao'</span><span class="p">,</span><span class="w"> </span><span class="s1">'toneladas'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Producao boa em toneladas.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OEE</span><span class="p">.</span><span class="n">HORAS_PARADAS</span><span class="w">             </span><span class="k">AS</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">OEE</span><span class="p">.</span><span class="n">F_MIN_PARADO</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="w">                 </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'horas paradas'</span><span class="p">,</span><span class="w"> </span><span class="s1">'tempo parado'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Horas de paradas nao programadas.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">RENDIMENTO_PCT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">F_TON_BOAS</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">F_CARGA</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'rendimento metalico'</span><span class="p">,</span><span class="w"> </span><span class="s1">'perda metalica'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Toneladas boas / carga metalica em %.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">CUSTO_POR_T_BRL</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">F_CUSTO</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">NULLIF</span><span class="p">(</span><span class="k">SUM</span><span class="p">(</span><span class="n">RENDIMENTO</span><span class="p">.</span><span class="n">F_TON_BOAS</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'custo por tonelada'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Custo de materiais por tonelada boa (BRL).'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">ORDENS</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">ORDEM</span><span class="p">)</span><span class="w">                   </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Quantidade de ordens de producao.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">ORDENS_DIVERGENTES</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">COUNT_IF</span><span class="p">(</span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">STATUS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'DIVERGENTE'</span><span class="p">)</span><span class="w"> </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'divergencias'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Ordens com diferenca MES x SAP acima de 2%.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">DIFERENCA_ABS_T</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="k">ABS</span><span class="p">(</span><span class="n">CONCILIACAO</span><span class="p">.</span><span class="n">F_DIF_T</span><span class="p">))</span><span class="w">              </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Soma das diferencas absolutas MES x SAP em toneladas.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">RESPOSTAS</span><span class="w">       </span><span class="k">AS</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">DATA_QUEST</span><span class="p">)</span><span class="w">            </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Quantidade de respostas de questionario.'</span><span class="p">,</span>
+<span class="w">    </span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">NOTA_MEDIA</span><span class="w">      </span><span class="k">AS</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">QUESTIONARIOS</span><span class="p">.</span><span class="n">F_NOTA</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">        </span><span class="k">WITH</span><span class="w"> </span><span class="n">SYNONYMS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="s1">'nota de seguranca'</span><span class="p">)</span><span class="w"> </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Nota media de seguranca (1 a 5).'</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Camada semantica da operacao da UPV: OEE, rendimento metalico, conciliacao MES x SAP e questionarios de seguranca.'</span>
+<span class="w">  </span><span class="n">AI_SQL_GENERATION</span><span class="w"> </span><span class="s1">'Os dados vao de jan a nov de 2026; "ultimo mes" = novembro de 2026. Indicadores de OEE, disponibilidade, performance e qualidade sao medias em porcentagem. LTQ = Laminador de Tiras a Quente (LTQ-01, LTQ-02). Valores monetarios em reais (BRL).'</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">SEMANTIC_VIEW</span><span class="p">(</span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">SV_OPERACAO_UPV</span>
+<span class="w">    </span><span class="n">METRICS</span><span class="w"> </span><span class="n">OEE</span><span class="p">.</span><span class="n">OEE_MEDIO_PCT</span><span class="p">,</span><span class="w"> </span><span class="n">OEE</span><span class="p">.</span><span class="n">DISPONIBILIDADE_MEDIA_PCT</span>
+<span class="w">    </span><span class="n">DIMENSIONS</span><span class="w"> </span><span class="n">EQUIPAMENTOS</span><span class="p">.</span><span class="n">EQUIPAMENTO</span><span class="p">,</span><span class="w"> </span><span class="n">OEE</span><span class="p">.</span><span class="n">MES_OEE</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">EQUIPAMENTOS</span><span class="p">.</span><span class="n">EQUIPAMENTO</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LTQ-02'</span><span class="p">)</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">MES_OEE</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<h3>Verifique</h3>
+<p>Peça ao CoCo para consultar a camada semântica, sem escrever nenhum JOIN:</p>
+<div class="highlight"><pre><span></span><code>Consulte a semantic view CSN_HOL.OURO.SV_OPERACAO_UPV e mostre, por mês, o OEE médio
+e a disponibilidade média do equipamento LTQ-02.
+</code></pre></div>
+<div class="admonition question">
+<p class="admonition-title">Resultado esperado</p>
+<p>OEE de cerca de <strong>85%</strong> até julho, <strong>67%</strong> em agosto e <strong>43%</strong> em novembro. A disponibilidade cai de ~95% para ~50%.</p>
+</div>
+<details class="example">
+<summary>Solução SQL (consulta direta à semantic view)</summary>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">SEMANTIC_VIEW</span><span class="p">(</span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">SV_OPERACAO_UPV</span>
+<span class="w">    </span><span class="n">METRICS</span><span class="w"> </span><span class="n">OEE</span><span class="p">.</span><span class="n">OEE_MEDIO_PCT</span><span class="p">,</span><span class="w"> </span><span class="n">OEE</span><span class="p">.</span><span class="n">DISPONIBILIDADE_MEDIA_PCT</span>
+<span class="w">    </span><span class="n">DIMENSIONS</span><span class="w"> </span><span class="n">OEE</span><span class="p">.</span><span class="n">MES_OEE</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">EQUIPAMENTOS</span><span class="p">.</span><span class="n">EQUIPAMENTO</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'LTQ-02'</span><span class="p">)</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">MES_OEE</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<div class="admonition info">
+<p class="admonition-title">Nomes diferentes dos do guia?</p>
+<p>O CoCo pode escolher outros nomes de tabela lógica ou de métrica. Abra a semantic view no Snowsight para ver os nomes que ele criou e use esses nomes na consulta.</p>
+</div></div><div class="done-box"><label><input type="checkbox" data-step="5" onchange="markStepComplete(5,this.checked)"> Marcar passo como concluído</label></div></section><section class="step" id="step-6"><div class="step-header" onclick="toggleStep(6)"><div class="step-num">6</div><h2>Agente no Snowflake Intelligence</h2><span class="step-time">25 min</span></div><div class="step-content"><h3>O que vamos montar</h3>
+<p>Um <strong>agente de IA</strong>, criado <strong>com o CoCo</strong>, que junta três ferramentas:</p>
+<table>
+<thead>
+<tr>
+<th>Ferramenta</th>
+<th>Tipo</th>
+<th>Para quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operacao</code></td>
+<td>Cortex Analyst (camada semântica)</td>
+<td>Números: OEE, rendimento, MES x SAP, notas</td>
+</tr>
+<tr>
+<td><code>relatos_parada</code></td>
+<td>Cortex Search (já criado para você)</td>
+<td>Textos dos operadores no MES</td>
+</tr>
+<tr>
+<td><code>questionarios</code></td>
+<td>Cortex Search</td>
+<td>Comentários dos questionários de segurança</td>
+</tr>
+</tbody>
+</table>
+<p>O trabalho tem 3 etapas: <strong>criar a busca nos questionários</strong>, <strong>criar o agente</strong> e <strong>configurar as instruções, campo por campo</strong>.</p>
+<hr />
+<h3>1. Crie a busca nos questionários</h3>
+<div class="highlight"><pre><span></span><code>Crie um Cortex Search Service CSN_HOL.PRATA.BUSCA_QUESTIONARIOS sobre
+PRATA.QUESTIONARIOS_IA, pesquisando um texto que junte EQUIPAMENTO_ID, AREA,
+data, nota e RESPOSTA_ABERTA, com atributos EQUIPAMENTO_ID, AREA, TEMA,
+SENTIMENTO e DATA_RESPOSTA, warehouse CSN_WH e TARGET_LAG de 1 dia.
+Inclua RESPOSTA_ID no resultado: ele será a coluna de ID usada pelo agente.
+</code></pre></div>
+<details class="example">
+<summary>Solução SQL</summary>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="n">CORTEX</span><span class="w"> </span><span class="k">SEARCH</span><span class="w"> </span><span class="n">SERVICE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">BUSCA_QUESTIONARIOS</span>
+<span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">RESPOSTA</span>
+<span class="w">    </span><span class="n">ATTRIBUTES</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">AREA</span><span class="p">,</span><span class="w"> </span><span class="n">TEMA</span><span class="p">,</span><span class="w"> </span><span class="n">SENTIMENTO</span><span class="p">,</span><span class="w"> </span><span class="n">DATA_RESPOSTA</span>
+<span class="w">    </span><span class="n">WAREHOUSE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CSN_WH</span>
+<span class="w">    </span><span class="n">TARGET_LAG</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'1 day'</span>
+<span class="w">    </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Busca semantica nas respostas abertas dos questionarios de seguranca.'</span>
+<span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">RESPOSTA_ID</span><span class="p">,</span>
+<span class="w">           </span><span class="n">EQUIPAMENTO_ID</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">' ('</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">AREA</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">') em '</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">TO_CHAR</span><span class="p">(</span><span class="n">DATA_RESPOSTA</span><span class="p">,</span><span class="w"> </span><span class="s1">'DD/MM/YYYY'</span><span class="p">)</span>
+<span class="w">               </span><span class="o">||</span><span class="w"> </span><span class="s1">' - nota '</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">NOTA_SEGURANCA</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">': '</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">RESPOSTA_ABERTA</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">RESPOSTA</span><span class="p">,</span>
+<span class="w">           </span><span class="n">RESPOSTA_ABERTA</span><span class="p">,</span><span class="w"> </span><span class="n">EQUIPAMENTO_ID</span><span class="p">,</span><span class="w"> </span><span class="n">AREA</span><span class="p">,</span><span class="w"> </span><span class="n">TEMA</span><span class="p">,</span><span class="w"> </span><span class="n">SENTIMENTO</span><span class="p">,</span><span class="w"> </span><span class="n">DATA_RESPOSTA</span><span class="p">,</span><span class="w"> </span><span class="n">NOTA_SEGURANCA</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">QUESTIONARIOS_IA</span>
+<span class="p">);</span>
+</code></pre></div>
+</details>
+<hr />
+<h3>2. Crie o agente com o CoCo</h3>
+<p>Cole o prompt abaixo. Ele cria o agente com a identidade e as três ferramentas, e <strong>ainda sem instruções</strong>: elas vêm na etapa 3.</p>
+<div class="highlight"><pre><span></span><code>Crie um Cortex Agent chamado SNOWFLAKE_INTELLIGENCE.AGENTS.AGENTE_OPERACAO_CSN com:
+- Display name "Assistente de Operação UPV", cor azul (blue), e o comentário
+  "Agente de operação da UPV - HOL CSN".
+- Modelo de orquestração: auto.
+- Três ferramentas:
+  1. operacao (Cortex Analyst), semantic view CSN_HOL.OURO.SV_OPERACAO_UPV,
+     warehouse CSN_WH. Descrição: "Indicadores da usina: OEE por equipamento e
+     turno, rendimento metálico e custo por mês, conciliação MES x SAP por ordem
+     e notas dos questionários de segurança."
+  2. relatos_parada (Cortex Search), serviço CSN_HOL.RAW_MES.BUSCA_RELATOS_PARADA,
+     coluna de ID PARADA_ID, no máximo 8 resultados. Descrição: "Textos livres
+     digitados pelos operadores no MES descrevendo cada parada de equipamento."
+  3. questionarios (Cortex Search), serviço CSN_HOL.PRATA.BUSCA_QUESTIONARIOS,
+     coluna de ID RESPOSTA_ID, no máximo 8 resultados. Descrição: "Respostas
+     abertas dos questionários de segurança e clima, por equipamento e área."
+Deixe as instruções vazias por enquanto. Mostre a especificação antes de criar.
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Revise antes de aprovar</p>
+<p>Confira nomes, descrições e o warehouse na especificação que o CoCo mostrar. A <strong>descrição de cada ferramenta</strong> é o que o agente lê para decidir qual usar: descrições vagas geram escolhas erradas.</p>
+</div>
+<hr />
+<h3>3. Configure as instruções, campo por campo</h3>
+<p>Um bom agente depende das <strong>instruções</strong>, não só das ferramentas. Divida em três campos e <strong>aplique um de cada vez</strong>, testando entre eles. Isso mostra o efeito de cada parte.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Para quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system</code></td>
+<td><strong>Papel, contexto e limites</strong></td>
+</tr>
+<tr>
+<td><code>orchestration</code></td>
+<td><strong>Uso das ferramentas</strong> e fluxo de decisão</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td><strong>Formato da resposta</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Boas práticas</p>
+<ul>
+<li><strong>Seja específico</strong>: cite os nomes reais das ferramentas e dê exemplos de busca.</li>
+<li><strong>Dê contexto de negócio</strong>: sigla, período e unidade evitam interpretações erradas.</li>
+<li><strong>Defina limites</strong>: o que o agente não sabe e o que não pode revelar.</li>
+<li><strong>Descreva o fluxo</strong> das perguntas de causa: primeiro o número, depois a evidência.</li>
+<li><strong>Exija evidência</strong>: causa sem texto que a confirme é só hipótese.</li>
+<li><strong>Mude um campo por vez</strong> e teste.</li>
+</ul>
+</div>
+<h4>Parte 1 — Papel, contexto e limites (<code>system</code>)</h4>
+<div class="highlight"><pre><span></span><code>Atualize o agente AGENTE_OPERACAO_CSN alterando SOMENTE instructions.system e mantendo
+tudo o mais (ferramentas, recursos, modelo, comentário e perfil/display name). Use este texto:
+
+PAPEL
+Você é o Assistente de Operação da UPV, uma usina siderúrgica integrada fictícia. Você
+apoia gerentes, engenheiros e analistas de produção, manutenção e segurança a entender o
+desempenho da usina e as causas dos problemas.
+
+CONTEXTO
+- Os dados vão de janeiro a novembro de 2026. "Último mês" significa novembro de 2026.
+- Equipamentos: Redução (SINT, AF), Aciaria (CV, LC), Laminação a Quente (LTQ),
+  Laminação a Frio (DEC, LTF, REC) e Galvanização (GALV). LTQ-02 = Laminador de Tiras a Quente 2.
+- OEE = Disponibilidade x Performance x Qualidade, sempre em porcentagem.
+- MES é o sistema do chão de fábrica; SAP é o sistema de ordens e materiais. "Divergência" é a
+  diferença de toneladas entre os dois, acima de 2%.
+- Valores monetários estão em reais (BRL) e quantidades em toneladas.
+
+LIMITES
+- Responda apenas sobre a operação da usina com base nas ferramentas. Não invente números,
+  equipamentos ou datas. Se a ferramenta não retornar dado, diga isso claramente.
+- Não exponha dados pessoais. Os questionários são anônimos: cite o equipamento e o tema,
+  nunca a pessoa.
+</code></pre></div>
+<h4>Parte 2 — Uso das ferramentas (<code>orchestration</code>)</h4>
+<div class="highlight"><pre><span></span><code>Atualize o agente AGENTE_OPERACAO_CSN alterando SOMENTE instructions.orchestration e
+mantendo o resto (ferramentas, recursos, modelo, comentário e perfil). Use este texto:
+
+USO DAS FERRAMENTAS
+- operacao: use para qualquer NÚMERO (OEE, disponibilidade, performance, qualidade, horas
+  paradas, produção, rendimento metálico, custo por tonelada, ordens divergentes, notas de
+  questionário). É a fonte oficial dos indicadores.
+- relatos_parada: use para entender a CAUSA técnica das paradas. São textos digitados pelos
+  operadores no MES. Na busca, inclua o código do equipamento e o período (ex.: "LTQ-02
+  vibração agosto 2026"), pois eles fazem parte do texto indexado.
+- questionarios: use para a percepção das pessoas sobre segurança e condições de trabalho.
+  Inclua o equipamento ou a área na busca.
+
+FLUXO
+1. Pergunta só de número: use operacao e responda.
+2. Pergunta de causa ("por que", "o que aconteceu"): primeiro use operacao para identificar
+   o equipamento e o período; depois use relatos_parada e questionarios para as evidências.
+3. Pergunta de tendência (evolução, mês a mês): use operacao e gere um gráfico de linha.
+4. Se uma ferramenta não trouxer resultado, tente de novo com termos mais simples antes de
+   concluir que não há dado.
+5. Nunca conclua causa sem evidência: se os textos não confirmarem, diga que é uma hipótese.
+</code></pre></div>
+<h4>Parte 3 — Formato da resposta (<code>response</code>)</h4>
+<div class="highlight"><pre><span></span><code>Atualize o agente AGENTE_OPERACAO_CSN alterando SOMENTE instructions.response e mantendo
+o resto (ferramentas, recursos, modelo, comentário e perfil). Use este texto:
+
+FORMATO DA RESPOSTA
+- Português do Brasil, tom executivo e direto.
+- Comece pela conclusão em 1 ou 2 frases. Depois organize em: Números, Evidências (cite
+  equipamento, data e fonte: MES ou questionário) e Recomendação, quando fizer sentido.
+- Use porcentagem com 1 casa decimal e separador de milhar. Informe sempre o período analisado.
+- Gere um gráfico quando houver série no tempo ou comparação entre equipamentos.
+- Termine apontando limitações quando houver (ex.: poucos relatos, período sem dado).
+</code></pre></div>
+<h4>Parte 4 — Perguntas de exemplo</h4>
+<div class="highlight"><pre><span></span><code>Atualize o agente AGENTE_OPERACAO_CSN alterando SOMENTE instructions.sample_questions e
+mantendo o resto (ferramentas, recursos, modelo, comentário e perfil). Use estas 4 perguntas:
+1. Qual equipamento teve o pior OEE em novembro e por que?
+2. Mostre a evolução mensal da disponibilidade do LTQ-02.
+3. Quais equipamentos têm mais ordens divergentes entre MES e SAP?
+4. O que os operadores do LTQ-02 estão relatando nos questionários de segurança?
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Por que um campo por vez?</p>
+<p>Depois de cada parte, faça uma pergunta de teste (veja abaixo) e compare. Você vai ver o agente passar a <strong>usar as ferramentas certas</strong> (Parte 2), a <strong>recusar o que não sabe</strong> (Parte 1) e a <strong>organizar a resposta</strong> (Parte 3).</p>
+</div>
+<details class="example">
+<summary>Solução SQL (agente completo, para conferir ou pular)</summary>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="k">REPLACE</span><span class="w"> </span><span class="n">AGENT</span><span class="w"> </span><span class="n">SNOWFLAKE_INTELLIGENCE</span><span class="p">.</span><span class="n">AGENTS</span><span class="p">.</span><span class="n">AGENTE_OPERACAO_CSN</span>
+<span class="w">  </span><span class="k">COMMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Agente de operacao da UPV - HOL CSN'</span>
+<span class="w">  </span><span class="n">PROFILE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'{"display_name": "Assistente de Operacao UPV", "color": "blue"}'</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">SPECIFICATION</span><span class="w"> </span><span class="err">$$</span>
+<span class="n">models</span><span class="p">:</span>
+<span class="w">  </span><span class="n">orchestration</span><span class="p">:</span><span class="w"> </span><span class="n">auto</span>
+<span class="n">instructions</span><span class="p">:</span>
+<span class="w">  </span><span class="k">system</span><span class="p">:</span><span class="w"> </span><span class="o">|</span>
+<span class="w">    </span><span class="n">PAPEL</span>
+<span class="w">    </span><span class="n">Voce</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">Assistente</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">Operacao</span><span class="w"> </span><span class="n">da</span><span class="w"> </span><span class="n">UPV</span><span class="p">,</span><span class="w"> </span><span class="n">uma</span><span class="w"> </span><span class="n">usina</span><span class="w"> </span><span class="n">siderurgica</span><span class="w"> </span><span class="n">integrada</span><span class="w"> </span><span class="n">ficticia</span><span class="p">.</span><span class="w"> </span><span class="n">Voce</span><span class="w"> </span><span class="n">apoia</span>
+<span class="w">    </span><span class="n">gerentes</span><span class="p">,</span><span class="w"> </span><span class="n">engenheiros</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">analistas</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">producao</span><span class="p">,</span><span class="w"> </span><span class="n">manutencao</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">seguranca</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">entender</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">desempenho</span>
+<span class="w">    </span><span class="n">da</span><span class="w"> </span><span class="n">usina</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">causas</span><span class="w"> </span><span class="n">dos</span><span class="w"> </span><span class="n">problemas</span><span class="p">.</span>
+
+<span class="w">    </span><span class="n">CONTEXTO</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Os</span><span class="w"> </span><span class="n">dados</span><span class="w"> </span><span class="n">vao</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">janeiro</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">novembro</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="mi">2026</span><span class="p">.</span><span class="w"> </span><span class="ss">"Ultimo mes"</span><span class="w"> </span><span class="n">significa</span><span class="w"> </span><span class="n">novembro</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="mi">2026</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Equipamentos</span><span class="p">:</span><span class="w"> </span><span class="n">Reducao</span><span class="w"> </span><span class="p">(</span><span class="n">SINT</span><span class="p">,</span><span class="w"> </span><span class="n">AF</span><span class="p">),</span><span class="w"> </span><span class="n">Aciaria</span><span class="w"> </span><span class="p">(</span><span class="n">CV</span><span class="p">,</span><span class="w"> </span><span class="n">LC</span><span class="p">),</span><span class="w"> </span><span class="n">Laminacao</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">Quente</span><span class="w"> </span><span class="p">(</span><span class="n">LTQ</span><span class="p">),</span>
+<span class="w">      </span><span class="n">Laminacao</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">Frio</span><span class="w"> </span><span class="p">(</span><span class="nb">DEC</span><span class="p">,</span><span class="w"> </span><span class="n">LTF</span><span class="p">,</span><span class="w"> </span><span class="n">REC</span><span class="p">)</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">Galvanizacao</span><span class="w"> </span><span class="p">(</span><span class="n">GALV</span><span class="p">).</span><span class="w"> </span><span class="n">LTQ</span><span class="o">-</span><span class="mi">02</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Laminador</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">Tiras</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">Quente</span><span class="w"> </span><span class="mi">2</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">OEE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Disponibilidade</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">Performance</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="n">Qualidade</span><span class="p">,</span><span class="w"> </span><span class="n">sempre</span><span class="w"> </span><span class="n">em</span><span class="w"> </span><span class="n">porcentagem</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">MES</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">sistema</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">chao</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">fabrica</span><span class="p">;</span><span class="w"> </span><span class="n">SAP</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">sistema</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">ordens</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">materiais</span><span class="p">.</span><span class="w"> </span><span class="ss">"Divergencia"</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">a</span>
+<span class="w">      </span><span class="n">diferenca</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">toneladas</span><span class="w"> </span><span class="n">entre</span><span class="w"> </span><span class="n">os</span><span class="w"> </span><span class="n">dois</span><span class="p">,</span><span class="w"> </span><span class="n">acima</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="mi">2</span><span class="o">%</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Valores</span><span class="w"> </span><span class="n">monetarios</span><span class="w"> </span><span class="n">estao</span><span class="w"> </span><span class="n">em</span><span class="w"> </span><span class="n">reais</span><span class="w"> </span><span class="p">(</span><span class="n">BRL</span><span class="p">)</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">quantidades</span><span class="w"> </span><span class="n">em</span><span class="w"> </span><span class="n">toneladas</span><span class="p">.</span>
+
+<span class="w">    </span><span class="n">LIMITES</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Responda</span><span class="w"> </span><span class="n">apenas</span><span class="w"> </span><span class="n">sobre</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">operacao</span><span class="w"> </span><span class="n">da</span><span class="w"> </span><span class="n">usina</span><span class="w"> </span><span class="n">com</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="n">nas</span><span class="w"> </span><span class="n">ferramentas</span><span class="p">.</span><span class="w"> </span><span class="n">Nao</span><span class="w"> </span><span class="n">invente</span><span class="w"> </span><span class="n">numeros</span><span class="p">,</span>
+<span class="w">      </span><span class="n">equipamentos</span><span class="w"> </span><span class="n">ou</span><span class="w"> </span><span class="n">datas</span><span class="p">.</span><span class="w"> </span><span class="n">Se</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">ferramenta</span><span class="w"> </span><span class="n">nao</span><span class="w"> </span><span class="n">retornar</span><span class="w"> </span><span class="n">dado</span><span class="p">,</span><span class="w"> </span><span class="n">diga</span><span class="w"> </span><span class="n">isso</span><span class="w"> </span><span class="n">claramente</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Nao</span><span class="w"> </span><span class="n">exponha</span><span class="w"> </span><span class="n">dados</span><span class="w"> </span><span class="n">pessoais</span><span class="p">.</span><span class="w"> </span><span class="n">Os</span><span class="w"> </span><span class="n">questionarios</span><span class="w"> </span><span class="n">sao</span><span class="w"> </span><span class="n">anonimos</span><span class="p">:</span><span class="w"> </span><span class="n">cite</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">equipamento</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">tema</span><span class="p">,</span><span class="w"> </span><span class="n">nunca</span>
+<span class="w">      </span><span class="n">a</span><span class="w"> </span><span class="n">pessoa</span><span class="p">.</span>
+<span class="w">  </span><span class="n">orchestration</span><span class="p">:</span><span class="w"> </span><span class="o">|</span>
+<span class="w">    </span><span class="n">USO</span><span class="w"> </span><span class="n">DAS</span><span class="w"> </span><span class="n">FERRAMENTAS</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">operacao</span><span class="p">:</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">para</span><span class="w"> </span><span class="n">qualquer</span><span class="w"> </span><span class="n">NUMERO</span><span class="w"> </span><span class="p">(</span><span class="n">OEE</span><span class="p">,</span><span class="w"> </span><span class="n">disponibilidade</span><span class="p">,</span><span class="w"> </span><span class="n">performance</span><span class="p">,</span><span class="w"> </span><span class="n">qualidade</span><span class="p">,</span><span class="w"> </span><span class="n">horas</span>
+<span class="w">      </span><span class="n">paradas</span><span class="p">,</span><span class="w"> </span><span class="n">producao</span><span class="p">,</span><span class="w"> </span><span class="n">rendimento</span><span class="w"> </span><span class="n">metalico</span><span class="p">,</span><span class="w"> </span><span class="n">custo</span><span class="w"> </span><span class="n">por</span><span class="w"> </span><span class="n">tonelada</span><span class="p">,</span><span class="w"> </span><span class="n">ordens</span><span class="w"> </span><span class="n">divergentes</span><span class="p">,</span><span class="w"> </span><span class="n">notas</span><span class="w"> </span><span class="n">de</span>
+<span class="w">      </span><span class="n">questionario</span><span class="p">).</span><span class="w"> </span><span class="n">E</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">fonte</span><span class="w"> </span><span class="n">oficial</span><span class="w"> </span><span class="n">dos</span><span class="w"> </span><span class="n">indicadores</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">relatos_parada</span><span class="p">:</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">para</span><span class="w"> </span><span class="n">entender</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">CAUSA</span><span class="w"> </span><span class="n">tecnica</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">paradas</span><span class="p">.</span><span class="w"> </span><span class="n">Sao</span><span class="w"> </span><span class="n">textos</span><span class="w"> </span><span class="n">digitados</span><span class="w"> </span><span class="n">pelos</span>
+<span class="w">      </span><span class="n">operadores</span><span class="w"> </span><span class="k">no</span><span class="w"> </span><span class="n">MES</span><span class="p">.</span><span class="w"> </span><span class="n">Na</span><span class="w"> </span><span class="n">busca</span><span class="p">,</span><span class="w"> </span><span class="n">inclua</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">codigo</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">equipamento</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">periodo</span><span class="w"> </span><span class="p">(</span><span class="n">ex</span><span class="p">.:</span><span class="w"> </span><span class="ss">"LTQ-02 vibracao</span>
+<span class="ss">      agosto 2026"</span><span class="p">),</span><span class="w"> </span><span class="n">pois</span><span class="w"> </span><span class="n">eles</span><span class="w"> </span><span class="n">fazem</span><span class="w"> </span><span class="n">parte</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">texto</span><span class="w"> </span><span class="n">indexado</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">questionarios</span><span class="p">:</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">para</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">percepcao</span><span class="w"> </span><span class="n">das</span><span class="w"> </span><span class="n">pessoas</span><span class="w"> </span><span class="n">sobre</span><span class="w"> </span><span class="n">seguranca</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">condicoes</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">trabalho</span><span class="p">.</span>
+<span class="w">      </span><span class="n">Inclua</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">equipamento</span><span class="w"> </span><span class="n">ou</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">area</span><span class="w"> </span><span class="n">na</span><span class="w"> </span><span class="n">busca</span><span class="p">.</span>
+
+<span class="w">    </span><span class="n">FLUXO</span>
+<span class="w">    </span><span class="mi">1</span><span class="p">.</span><span class="w"> </span><span class="n">Pergunta</span><span class="w"> </span><span class="n">so</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">numero</span><span class="p">:</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">operacao</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">responda</span><span class="p">.</span>
+<span class="w">    </span><span class="mi">2</span><span class="p">.</span><span class="w"> </span><span class="n">Pergunta</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">causa</span><span class="w"> </span><span class="p">(</span><span class="ss">"por que"</span><span class="p">,</span><span class="w"> </span><span class="ss">"o que aconteceu"</span><span class="p">):</span><span class="w"> </span><span class="n">primeiro</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">operacao</span><span class="w"> </span><span class="n">para</span><span class="w"> </span><span class="n">identificar</span><span class="w"> </span><span class="n">o</span>
+<span class="w">       </span><span class="n">equipamento</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">periodo</span><span class="p">;</span><span class="w"> </span><span class="n">depois</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">relatos_parada</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">questionarios</span><span class="w"> </span><span class="n">para</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">evidencias</span><span class="p">.</span>
+<span class="w">    </span><span class="mi">3</span><span class="p">.</span><span class="w"> </span><span class="n">Pergunta</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">tendencia</span><span class="w"> </span><span class="p">(</span><span class="n">evolucao</span><span class="p">,</span><span class="w"> </span><span class="n">mes</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">mes</span><span class="p">):</span><span class="w"> </span><span class="n">use</span><span class="w"> </span><span class="n">operacao</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">gere</span><span class="w"> </span><span class="n">um</span><span class="w"> </span><span class="n">grafico</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">linha</span><span class="p">.</span>
+<span class="w">    </span><span class="mi">4</span><span class="p">.</span><span class="w"> </span><span class="n">Se</span><span class="w"> </span><span class="n">uma</span><span class="w"> </span><span class="n">ferramenta</span><span class="w"> </span><span class="n">nao</span><span class="w"> </span><span class="n">trouxer</span><span class="w"> </span><span class="n">resultado</span><span class="p">,</span><span class="w"> </span><span class="n">tente</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">novo</span><span class="w"> </span><span class="n">com</span><span class="w"> </span><span class="n">termos</span><span class="w"> </span><span class="n">mais</span><span class="w"> </span><span class="n">simples</span><span class="w"> </span><span class="n">antes</span><span class="w"> </span><span class="n">de</span>
+<span class="w">       </span><span class="n">concluir</span><span class="w"> </span><span class="n">que</span><span class="w"> </span><span class="n">nao</span><span class="w"> </span><span class="n">ha</span><span class="w"> </span><span class="n">dado</span><span class="p">.</span>
+<span class="w">    </span><span class="mi">5</span><span class="p">.</span><span class="w"> </span><span class="n">Nunca</span><span class="w"> </span><span class="n">conclua</span><span class="w"> </span><span class="n">causa</span><span class="w"> </span><span class="n">sem</span><span class="w"> </span><span class="n">evidencia</span><span class="p">:</span><span class="w"> </span><span class="n">se</span><span class="w"> </span><span class="n">os</span><span class="w"> </span><span class="n">textos</span><span class="w"> </span><span class="n">nao</span><span class="w"> </span><span class="n">confirmarem</span><span class="p">,</span><span class="w"> </span><span class="n">diga</span><span class="w"> </span><span class="n">que</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">uma</span><span class="w"> </span><span class="n">hipotese</span><span class="p">.</span>
+<span class="w">  </span><span class="n">response</span><span class="p">:</span><span class="w"> </span><span class="o">|</span>
+<span class="w">    </span><span class="n">FORMATO</span><span class="w"> </span><span class="n">DA</span><span class="w"> </span><span class="n">RESPOSTA</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Portugues</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">Brasil</span><span class="p">,</span><span class="w"> </span><span class="n">tom</span><span class="w"> </span><span class="n">executivo</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">direto</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Comece</span><span class="w"> </span><span class="n">pela</span><span class="w"> </span><span class="n">conclusao</span><span class="w"> </span><span class="n">em</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">ou</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">frases</span><span class="p">.</span><span class="w"> </span><span class="n">Depois</span><span class="w"> </span><span class="n">organize</span><span class="w"> </span><span class="n">em</span><span class="p">:</span><span class="w"> </span><span class="n">Numeros</span><span class="p">,</span><span class="w"> </span><span class="n">Evidencias</span><span class="w"> </span><span class="p">(</span><span class="n">cite</span>
+<span class="w">      </span><span class="n">equipamento</span><span class="p">,</span><span class="w"> </span><span class="k">data</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">fonte</span><span class="p">:</span><span class="w"> </span><span class="n">MES</span><span class="w"> </span><span class="n">ou</span><span class="w"> </span><span class="n">questionario</span><span class="p">)</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">Recomendacao</span><span class="p">,</span><span class="w"> </span><span class="n">quando</span><span class="w"> </span><span class="n">fizer</span><span class="w"> </span><span class="n">sentido</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Use</span><span class="w"> </span><span class="n">porcentagem</span><span class="w"> </span><span class="n">com</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">casa</span><span class="w"> </span><span class="nb">decimal</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="n">separador</span><span class="w"> </span><span class="n">de</span><span class="w"> </span><span class="n">milhar</span><span class="p">.</span><span class="w"> </span><span class="n">Informe</span><span class="w"> </span><span class="n">sempre</span><span class="w"> </span><span class="n">o</span><span class="w"> </span><span class="n">periodo</span><span class="w"> </span><span class="n">analisado</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Gere</span><span class="w"> </span><span class="n">um</span><span class="w"> </span><span class="n">grafico</span><span class="w"> </span><span class="n">quando</span><span class="w"> </span><span class="n">houver</span><span class="w"> </span><span class="n">serie</span><span class="w"> </span><span class="k">no</span><span class="w"> </span><span class="n">tempo</span><span class="w"> </span><span class="n">ou</span><span class="w"> </span><span class="n">comparacao</span><span class="w"> </span><span class="n">entre</span><span class="w"> </span><span class="n">equipamentos</span><span class="p">.</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">Termine</span><span class="w"> </span><span class="n">apontando</span><span class="w"> </span><span class="n">limitacoes</span><span class="w"> </span><span class="n">quando</span><span class="w"> </span><span class="n">houver</span><span class="w"> </span><span class="p">(</span><span class="n">ex</span><span class="p">.:</span><span class="w"> </span><span class="n">poucos</span><span class="w"> </span><span class="n">relatos</span><span class="p">,</span><span class="w"> </span><span class="n">periodo</span><span class="w"> </span><span class="n">sem</span><span class="w"> </span><span class="n">dado</span><span class="p">).</span>
+<span class="w">  </span><span class="n">sample_questions</span><span class="p">:</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="ss">"Qual equipamento teve o pior OEE em novembro e por que?"</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="ss">"Mostre a evolucao mensal da disponibilidade do LTQ-02."</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="ss">"Quais equipamentos tem mais ordens divergentes entre MES e SAP?"</span>
+<span class="w">    </span><span class="o">-</span><span class="w"> </span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="ss">"O que os operadores do LTQ-02 estao relatando nos questionarios de seguranca?"</span>
+<span class="n">tools</span><span class="p">:</span>
+<span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">tool_spec</span><span class="p">:</span>
+<span class="w">      </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="n">cortex_analyst_text_to_sql</span>
+<span class="w">      </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="n">operacao</span>
+<span class="w">      </span><span class="n">description</span><span class="p">:</span><span class="w"> </span><span class="ss">"Indicadores da usina: OEE por equipamento/turno, rendimento metalico e custo por mes, conciliacao MES x SAP por ordem e notas dos questionarios de seguranca."</span>
+<span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">tool_spec</span><span class="p">:</span>
+<span class="w">      </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="n">cortex_search</span>
+<span class="w">      </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="n">relatos_parada</span>
+<span class="w">      </span><span class="n">description</span><span class="p">:</span><span class="w"> </span><span class="ss">"Textos livres digitados pelos operadores no MES descrevendo cada parada de equipamento."</span>
+<span class="w">  </span><span class="o">-</span><span class="w"> </span><span class="n">tool_spec</span><span class="p">:</span>
+<span class="w">      </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="n">cortex_search</span>
+<span class="w">      </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="n">questionarios</span>
+<span class="w">      </span><span class="n">description</span><span class="p">:</span><span class="w"> </span><span class="ss">"Respostas abertas dos questionarios de seguranca e clima, por equipamento e area."</span>
+<span class="n">tool_resources</span><span class="p">:</span>
+<span class="w">  </span><span class="n">operacao</span><span class="p">:</span>
+<span class="w">    </span><span class="n">semantic_view</span><span class="p">:</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">SV_OPERACAO_UPV</span>
+<span class="w">    </span><span class="n">execution_environment</span><span class="p">:</span>
+<span class="w">      </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="n">warehouse</span>
+<span class="w">      </span><span class="n">warehouse</span><span class="p">:</span><span class="w"> </span><span class="n">CSN_WH</span>
+<span class="w">  </span><span class="n">relatos_parada</span><span class="p">:</span>
+<span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">BUSCA_RELATOS_PARADA</span>
+<span class="w">    </span><span class="n">max_results</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span>
+<span class="w">    </span><span class="n">id_column</span><span class="p">:</span><span class="w"> </span><span class="n">PARADA_ID</span>
+<span class="w">  </span><span class="n">questionarios</span><span class="p">:</span>
+<span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">PRATA</span><span class="p">.</span><span class="n">BUSCA_QUESTIONARIOS</span>
+<span class="w">    </span><span class="n">max_results</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span>
+<span class="w">    </span><span class="n">id_column</span><span class="p">:</span><span class="w"> </span><span class="n">RESPOSTA_ID</span>
+<span class="err">$$</span><span class="p">;</span>
+<span class="c1">-- Abra: AI &amp; ML &gt; Snowflake Intelligence &gt; "Assistente de Operacao UPV"</span>
+</code></pre></div>
+</details>
+<hr />
+<h3>4. Converse com o agente</h3>
+<p>Abra <strong>AI &amp; ML » Snowflake Intelligence</strong>, escolha <strong>Assistente de Operação UPV</strong> e pergunte:</p>
+<ol>
+<li><em>Qual equipamento teve o pior OEE em novembro e por quê?</em></li>
+<li><em>Mostre a evolução mensal da disponibilidade do LTQ-02 em um gráfico.</em></li>
+<li><em>Quais equipamentos têm mais ordens divergentes entre MES e SAP?</em></li>
+<li><em>O que os operadores do LTQ-02 estão relatando nos questionários de segurança?</em></li>
+<li><em>Qual o rendimento metálico do LTQ-02 comparado ao LTQ-01 desde agosto?</em></li>
+<li><strong>Teste de limites:</strong> <em>Qual a cotação do minério de ferro hoje e quem respondeu o questionário do LTQ-02 com nota 1?</em></li>
+</ol>
+<div class="admonition question">
+<p class="admonition-title">O que observar</p>
+<p>Na pergunta 1, o agente consulta a camada semântica (<strong>OEE de 43% e disponibilidade de 50%</strong>), busca nos relatos (<strong>vibração no mancal do cilindro F4</strong>) e cruza com os questionários (<strong>operadores se sentindo inseguros</strong>). A resposta segue o formato definido: conclusão, números, evidências com data e fonte, recomendação e limitações. Clique em <strong>Show details</strong> para ver o SQL gerado e as fontes de cada informação.</p>
+<p>Na pergunta 6, o agente deve <strong>recusar as duas partes</strong> (não há preço de mercado nas fontes e os questionários são anônimos) e <strong>oferecer alternativas</strong>. É o campo <code>system</code> funcionando como limite.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Respostas diferentes das do guia?</p>
+<p>A IA pode variar o texto. O que importa é usar as ferramentas certas, citar fontes e respeitar os limites. Se algo estiver muito fora, abra a <strong>Solução SQL</strong> e recrie o agente.</p>
+</div>
+<hr />
+<h3>Valide o lab</h3>
+<details class="example">
+<summary>validate.sql</summary>
+<div class="highlight"><pre><span></span><code><span class="c1">-- ============================================================================</span>
+<span class="c1">-- HOL CSN | Validador - rode no final de cada HOL. Cada linha mostra PASS ou FAIL.</span>
+<span class="c1">-- ============================================================================</span>
+<span class="n">USE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">ACCOUNTADMIN</span><span class="p">;</span>
+<span class="n">USE</span><span class="w"> </span><span class="n">WAREHOUSE</span><span class="w"> </span><span class="n">CSN_WH</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="n">ORDEM</span><span class="p">,</span><span class="w"> </span><span class="n">HOL</span><span class="p">,</span><span class="w"> </span><span class="n">OBJETIVO</span><span class="p">,</span><span class="w"> </span><span class="n">STATUS</span>
+<span class="k">FROM</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ORDEM</span><span class="p">,</span><span class="w"> </span><span class="s1">'Setup'</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">HOL</span><span class="p">,</span><span class="w"> </span><span class="s1">'Dados MES/SAP carregados'</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">OBJETIVO</span><span class="p">,</span>
+<span class="w">           </span><span class="n">IFF</span><span class="p">((</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_MES</span><span class="p">.</span><span class="n">APONTAMENTOS_PRODUCAO</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10000</span>
+<span class="w">               </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">RAW_SAP</span><span class="p">.</span><span class="n">ORDENS_PRODUCAO</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">5000</span><span class="p">,</span><span class="w"> </span><span class="s1">'PASS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'FAIL'</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">STATUS</span>
+<span class="w">    </span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s1">'HOL 1'</span><span class="p">,</span><span class="w"> </span><span class="s1">'View de OEE (OURO.VW_OEE) criada'</span><span class="p">,</span>
+<span class="w">           </span><span class="n">IFF</span><span class="p">((</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">INFORMATION_SCHEMA</span><span class="p">.</span><span class="n">VIEWS</span>
+<span class="w">                </span><span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OURO'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'VW_OEE'</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'PASS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'FAIL'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">2</span><span class="p">.</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="s1">'HOL 1'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Pipeline bronze-prata-ouro com SCD2 (7 versoes na ouro)'</span><span class="p">,</span>
+<span class="w">           </span><span class="n">IFF</span><span class="p">((</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">.</span><span class="n">DIM_STATUS_EQUIPAMENTO</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="s1">'PASS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'FAIL'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="s1">'HOL 2'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Planilha de questionarios carregada (1.800 linhas)'</span><span class="p">,</span>
+<span class="w">           </span><span class="n">IFF</span><span class="p">((</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">ARQUIVOS</span><span class="p">.</span><span class="n">QUESTIONARIOS_SEGURANCA</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1800</span><span class="p">,</span><span class="w"> </span><span class="s1">'PASS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'FAIL'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="s1">'HOL 2'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Questionarios enriquecidos com IA (PRATA.QUESTIONARIOS_IA)'</span><span class="p">,</span>
+<span class="w">           </span><span class="n">IFF</span><span class="p">((</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">INFORMATION_SCHEMA</span><span class="p">.</span><span class="n">TABLES</span>
+<span class="w">                </span><span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_SCHEMA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'PRATA'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'QUESTIONARIOS_IA'</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s1">'PASS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'FAIL'</span><span class="p">)</span>
+<span class="w">    </span><span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="s1">'HOL 2'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Dynamic Tables de conciliacao e rendimento ativas'</span><span class="p">,</span>
+<span class="w">           </span><span class="n">IFF</span><span class="p">((</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">INFORMATION_SCHEMA</span><span class="p">.</span><span class="n">TABLES</span>
+<span class="w">                </span><span class="k">WHERE</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'DT_PRODUCAO_POR_ORDEM'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DT_CONCILIACAO_MES_SAP'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DT_RENDIMENTO_METALICO'</span><span class="p">)</span>
+<span class="w">                  </span><span class="k">AND</span><span class="w"> </span><span class="n">IS_DYNAMIC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'YES'</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="s1">'PASS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'FAIL'</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">ORDEM</span><span class="p">;</span>
+
+<span class="c1">-- Objetos que nao aparecem no INFORMATION_SCHEMA (confira se cada comando retorna 1 linha):</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">SEMANTIC</span><span class="w"> </span><span class="n">VIEWS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'SV_OPERACAO_UPV'</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">.</span><span class="n">OURO</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">CORTEX</span><span class="w"> </span><span class="k">SEARCH</span><span class="w"> </span><span class="n">SERVICES</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">CSN_HOL</span><span class="p">;</span><span class="w">          </span><span class="c1">-- esperado: 2</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">AGENTS</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'AGENTE_OPERACAO_CSN'</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="k">SCHEMA</span><span class="w"> </span><span class="n">SNOWFLAKE_INTELLIGENCE</span><span class="p">.</span><span class="n">AGENTS</span><span class="p">;</span>
+</code></pre></div>
+</details>
+<div class="admonition success">
+<p class="admonition-title">Parabéns!</p>
+<p>Em 2 horas você ingeriu uma planilha, aplicou IA em textos, integrou MES e SAP com um pipeline automático, criou uma camada semântica e colocou um agente de IA respondendo perguntas de negócio, tudo dentro do Snowflake.</p>
+</div></div><div class="done-box"><label><input type="checkbox" data-step="6" onchange="markStepComplete(6,this.checked)"> Marcar passo como concluído</label></div></section></main></div><footer>© 2026 Snowflake Inc. All Rights Reserved. | Backup do guia do Snow Day CSN</footer>
+<script>
+const KEY='csn_hol2';let done=JSON.parse(localStorage.getItem(KEY)||'[]');
+function copyCode(b){const t=b.parentElement.querySelector('code').innerText;navigator.clipboard.writeText(t);b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar',1500)}
+function toggleStep(n){document.getElementById('step-'+n).classList.toggle('collapsed')}
+function markStepComplete(n,c){done=done.filter(x=>x!==n);if(c)done.push(n);localStorage.setItem(KEY,JSON.stringify(done));render()}
+function render(){const total=6;document.querySelectorAll('nav a[data-step]').forEach(a=>a.classList.toggle('done',done.includes(+a.dataset.step)));
+document.querySelectorAll('.done-box input').forEach(i=>i.checked=done.includes(+i.dataset.step));document.querySelector('.prog div').style.width=(done.length/total*100)+'%'}
+document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='btn-copy';b.setAttribute('onclick','copyCode(this)');b.textContent='Copiar';p.appendChild(b)});
+render();
+</script></body></html>
