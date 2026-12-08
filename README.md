@@ -37,3 +37,58 @@ No evento, cada participante recebe uma conta com o banco `CSN_HOL` já criado. 
 | `sql/validate.sql` | Validador: mostra PASS ou FAIL para cada objetivo |
 
 **Observações:** os scripts de setup alteram o parâmetro de conta `CORTEX_ENABLED_CROSS_REGION` para `ANY_REGION` (necessário para os modelos de IA em algumas regiões). Use uma conta de teste.
+
+## Jornada do Herói (app Streamlit) e skill snowflake-value-map
+
+Dois materiais extras para os participantes baixarem e reutilizarem.
+
+| Pasta | Conteúdo |
+|---|---|
+| `jornada-do-heroi/` | App Streamlit in Snowflake "Jornada do Herói" (`streamlit_app.py`, `snowflake.yml`, `pyproject.toml` e README próprio) |
+| `skills/snowflake-value-map/` | Skill do Cortex Code que gera o value map / estudo de valor por vertical |
+
+### 1. Baixar o repositório
+
+```bash
+git clone https://github.com/sfc-gh-gbertucci/Snowday-CSN.git
+cd Snowday-CSN
+```
+
+### 2. Instalar a skill snowflake-value-map
+
+```bash
+mkdir -p ~/.snowflake/cortex/skills
+cp -r skills/snowflake-value-map ~/.snowflake/cortex/skills/
+```
+
+Reinicie o Cortex Code e invoque com `/snowflake-value-map`.
+
+### 3. Fazer o deploy do Jornada do Herói
+
+Requer Snowflake CLI 3.14+ e uma role com `CREATE DATABASE` (ex.: `ACCOUNTADMIN`).
+
+1. Crie o banco, o schema e a tabela onde os casos de uso são salvos:
+
+```sql
+CREATE DATABASE IF NOT EXISTS DATAAPPS_DEV;
+CREATE SCHEMA IF NOT EXISTS DATAAPPS_DEV.DASH;
+CREATE TABLE IF NOT EXISTS DATAAPPS_DEV.DASH.JORNADA_HEROI_CASOS_DE_USO (
+    ID NUMBER AUTOINCREMENT,
+    NOME_PROJETO VARCHAR,
+    DESCRICAO VARCHAR,
+    DADOS_JSON VARIANT,
+    CRIADO_POR VARCHAR DEFAULT CURRENT_USER(),
+    CRIADO_EM TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP(),
+    ATUALIZADO_EM TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+```
+
+2. Ajuste `jornada-do-heroi/snowflake.yml` ao seu ambiente: `query_warehouse` e `compute_pool`. Para descobrir o pool padrão: `SHOW PARAMETERS LIKE 'DEFAULT_STREAMLIT_COMPUTE_POOL' IN ACCOUNT;`. Se mudar banco ou schema, atualize também `TABELA_CASOS` em `streamlit_app.py`.
+3. Faça o deploy:
+
+```bash
+cd jornada-do-heroi
+snow streamlit deploy --replace -c <sua_conexao>
+```
+
+4. Abra o link exibido no final, ou vá em Snowsight → Projects → Streamlit → `JORNADA_HEROI`.
